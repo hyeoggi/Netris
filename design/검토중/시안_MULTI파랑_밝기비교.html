@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MULTI 파랑 밝기 비교</title>
+<!-- 기준색 #65b5ff 에 흰색을 10~50% 섞은 비교 시안. 게임 파일은 바꾸지 않음. 색 코드는 (기준 + (255-기준) x 비율)로 계산 -->
+<style>
+  body { margin: 0; background: #000; color: #fff; font-family: 'Segoe UI', 'Malgun Gothic', sans-serif; padding: 36px 40px; width: 1320px; box-sizing: border-box; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: 1px; }
+  p.sub { margin: 0 0 28px; color: #c4c4cc; font-size: 15px; }
+  .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .item { text-align: center; }
+  .label { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .code { font-size: 14px; color: #c4c4cc; margin-bottom: 12px; font-family: Consolas, monospace; }
+  .swatch { height: 90px; border-radius: 10px; margin-bottom: 14px; }
+  .card { border: 4px solid var(--c); border-radius: 12px; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 0 14px var(--c), inset 0 0 10px color-mix(in srgb, var(--c) 35%, transparent); }
+  .card b { font-size: 30px; color: var(--c); letter-spacing: 2px; }
+  .card span { font-size: 13px; color: #c4c4cc; }
+  .base .label { color: #c4c4cc; }
+  .note { margin-top: 28px; color: #9c9ca8; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>MULTI 파랑 · 흰색 섞기 비교</h1>
+  <p class="sub">기준 #65b5ff 에 흰색을 10 / 20 / 30 / 40 / 50% 섞음 (위: 색 견본 · 아래: 모드 카드에 적용한 모습)</p>
+  <div class="row">
+    <div class="item base" style="--c:#65b5ff"><div class="label">지금 (0%)</div><div class="code">#65b5ff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+    <div class="item" style="--c:#74bcff"><div class="label">10%</div><div class="code">#74bcff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+    <div class="item" style="--c:#84c4ff"><div class="label">20%</div><div class="code">#84c4ff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+    <div class="item" style="--c:#93cbff"><div class="label">30%</div><div class="code">#93cbff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+    <div class="item" style="--c:#a3d3ff"><div class="label">40%</div><div class="code">#a3d3ff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+    <div class="item" style="--c:#b2daff"><div class="label">50%</div><div class="code">#b2daff</div><div class="swatch" style="background:var(--c)"></div><div class="card"><b>MULTI</b><span>1 VS 1</span></div></div>
+  </div>
+  <p class="note">마음에 드는 퍼센트를 알려주세요. 연보라 쪽이 필요하면 보라를 몇 % 섞을지도 같이 말해 주세요.</p>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>메뉴 카드 디자인 5종</title>
+<link rel="stylesheet" href="../../game/themes/neon-gray/theme.css">
+<!-- 네온관(4px 색 + 2px 흰)이 플라스틱처럼 보인다는 피드백 후 만든 5가지 다른 방향. 색은 분홍·시안·초록. 게임 파일은 바꾸지 않음 -->
+<style>
+body{margin:0;background:#000;color:#fff;font-family:var(--font-sans);padding:22px 32px;width:1260px;box-sizing:border-box}
+h1{font-size:20px;margin:0 0 16px}section{margin-bottom:22px}h2{font-size:15px;margin:0 0 10px}h2 small{margin-left:12px;font-size:12px;font-weight:400;color:#9c9ca8}
+.r4{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.cap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;font-size:11px;color:#6f6f7c;margin-top:5px}
+.cd{--cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);--cut2:polygon(12.8px 0,100% 0,100% calc(100% - 12.8px),calc(100% - 12.8px) 100%,0 100%,0 12.8px);transition:filter .12s}
+.in{display:flex;height:52px;position:relative;clip-path:var(--cut)}
+.in i{display:flex;flex:1;align-items:center;justify-content:space-between;padding:0 18px;font-style:normal;position:relative}
+.in b{font:700 14px/1 var(--font-display);letter-spacing:.14em}.in small{font:400 11px/14px var(--font-sans);opacity:.85}
+/* 1 */
+.d1 .in{background:color-mix(in srgb,var(--c) 5%,#050508);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 42%,#000)}
+.d1 .in::before,.d1 .in::after{content:"";position:absolute;width:16px;height:16px;transition:all .12s}
+.d1 .in::before{right:0;top:0;border-top:2px solid var(--c);border-right:2px solid var(--c)}
+.d1 .in::after{left:0;bottom:0;border-bottom:2px solid var(--c);border-left:2px solid var(--c)}
+.d1 b{color:var(--c)}.d1 small{color:#c4c4cc}
+.d1:hover,.d1.hov{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 55%,transparent))}
+.d1:hover .in,.d1.hov .in{box-shadow:inset 0 0 0 1px var(--c)}
+.d1:hover .in::before,.d1:hover .in::after,.d1.hov .in::before,.d1.hov .in::after{width:30px;height:30px}
+.d1.hov b,.d1:hover b{text-shadow:0 0 10px var(--c)}
+/* 2 */
+.d2 .in{padding:2px;background:linear-gradient(90deg,var(--c),var(--c2))}
+.d2 i{background:#06060a;clip-path:var(--cut2)}.d2 b{color:#fff}.d2 small{color:#c4c4cc}
+.d2:hover,.d2.hov{filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 12px color-mix(in srgb,var(--c2) 60%,transparent))}
+.d2:hover i,.d2.hov i{background:color-mix(in srgb,var(--c) 7%,#06060a)}
+/* 3 */
+.d3 .in{background:var(--c);transition:padding .12s}.d3 i{background:var(--c);clip-path:var(--cut2)}
+.d3 b,.d3 small{color:#000}.d3 small{opacity:.7}
+.d3:hover .in,.d3.hov .in{padding:3px}.d3:hover i,.d3.hov i{background:#05050a}.d3:hover b,.d3.hov b{color:var(--c)}.d3:hover small,.d3.hov small{color:var(--c)}
+.d3:hover,.d3.hov{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}
+/* 4 */
+.d4{--cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.d4 .in{background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px),color-mix(in srgb,var(--c) 6%,#07070b);box-shadow:inset 6px 0 0 var(--c),inset 0 -1px 0 color-mix(in srgb,var(--c) 45%,#000);transition:all .12s}
+.d4 i{padding-left:26px}.d4 b{color:var(--c)}.d4 small{color:#c4c4cc}
+.d4:hover .in,.d4.hov .in{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),color-mix(in srgb,var(--c) 15%,#07070b);box-shadow:inset 12px 0 0 var(--c),inset 0 -1px 0 var(--c)}
+.d4:hover b,.d4.hov b{color:#fff;text-shadow:0 0 10px var(--c)}
+/* 5 */
+.d5{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--c) 70%,transparent)) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 40%,transparent))}
+.d5 .in{padding:1.5px;background:color-mix(in srgb,var(--c) 55%,#fff)}.d5 i{background:#04040a;clip-path:var(--cut2)}
+.d5 b{color:#fff;text-shadow:0 0 6px var(--c)}.d5 small{color:#c4c4cc}
+.d5:hover,.d5.hov{filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 14px var(--c)) drop-shadow(0 0 26px color-mix(in srgb,var(--c) 60%,transparent))}
+.d5:hover b,.d5.hov b{text-shadow:0 0 10px var(--c),0 0 20px var(--c)}
+</style></head><body><h1>메뉴 카드 디자인 5종 · 플라스틱 질감 없애기</h1><section><h2>1 · 얇은 선 + 모서리 브래킷<small>1px 선, 오른쪽 위·왼쪽 아래 모서리만 2px 브래킷. 번짐은 호버 때만 약하게</small></h2><div class="r4"><div class="cd d1" style="--c:#ff0a8a;--c2:#00f0ff"><div class="in"><i><b>SINGLE</b><small>TETRIS · 60 SEC · T-SPIN</small></i></div></div><div class="cd d1" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div><div class="cd d1" style="--c:#39ff88;--c2:#00f0ff"><div class="in"><i><b>SETTINGS</b><small>키·소리·소닉 드롭</small></i></div></div><div class="cd d1 hov" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div></div><div class="cap"><span>평상시</span><span></span><span></span><span>호버 (MULTI)</span></div></section><section><h2>2 · 두 색 그라데이션 선<small>2px 선이 두 색으로 흐름(분홍→시안, 시안→분홍, 초록→시안). 호버 때 두 색 번짐</small></h2><div class="r4"><div class="cd d2" style="--c:#ff0a8a;--c2:#00f0ff"><div class="in"><i><b>SINGLE</b><small>TETRIS · 60 SEC · T-SPIN</small></i></div></div><div class="cd d2" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div><div class="cd d2" style="--c:#39ff88;--c2:#00f0ff"><div class="in"><i><b>SETTINGS</b><small>키·소리·소닉 드롭</small></i></div></div><div class="cd d2 hov" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div></div><div class="cap"><span>평상시</span><span></span><span></span><span>호버 (MULTI)</span></div></section><section><h2>3 · 쨍한 단색 채움<small>면 전체가 색, 글자는 검정. 호버하면 반전(검정 바탕 + 색 테두리·글자)</small></h2><div class="r4"><div class="cd d3" style="--c:#ff0a8a;--c2:#00f0ff"><div class="in"><i><b>SINGLE</b><small>TETRIS · 60 SEC · T-SPIN</small></i></div></div><div class="cd d3" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div><div class="cd d3" style="--c:#39ff88;--c2:#00f0ff"><div class="in"><i><b>SETTINGS</b><small>키·소리·소닉 드롭</small></i></div></div><div class="cd d3 hov" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div></div><div class="cap"><span>평상시</span><span></span><span></span><span>호버 (MULTI)</span></div></section><section><h2>4 · 스캔라인 + 왼쪽 색 바<small>어두운 바탕에 가는 가로줄 질감, 왼쪽 6px 색 바. 호버 때 바가 넓어짐</small></h2><div class="r4"><div class="cd d4" style="--c:#ff0a8a;--c2:#00f0ff"><div class="in"><i><b>SINGLE</b><small>TETRIS · 60 SEC · T-SPIN</small></i></div></div><div class="cd d4" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div><div class="cd d4" style="--c:#39ff88;--c2:#00f0ff"><div class="in"><i><b>SETTINGS</b><small>키·소리·소닉 드롭</small></i></div></div><div class="cd d4 hov" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div></div><div class="cap"><span>평상시</span><span></span><span></span><span>호버 (MULTI)</span></div></section><section><h2>5 · 가는 네온선 + 상시 번짐<small>1.5px 가는 선(색에 흰색 섞음) + 평상시부터 약한 번짐, 호버 때 강해짐</small></h2><div class="r4"><div class="cd d5" style="--c:#ff0a8a;--c2:#00f0ff"><div class="in"><i><b>SINGLE</b><small>TETRIS · 60 SEC · T-SPIN</small></i></div></div><div class="cd d5" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div><div class="cd d5" style="--c:#39ff88;--c2:#00f0ff"><div class="in"><i><b>SETTINGS</b><small>키·소리·소닉 드롭</small></i></div></div><div class="cd d5 hov" style="--c:#00f0ff;--c2:#ff0a8a"><div class="in"><i><b>MULTI</b><small>1 VS 1 대전</small></i></div></div></div><div class="cap"><span>평상시</span><span></span><span></span><span>호버 (MULTI)</span></div></section></body></html>

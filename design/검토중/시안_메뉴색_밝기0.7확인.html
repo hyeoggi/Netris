@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>메뉴 색 밝기 0.7 확인</title>
+<link rel="stylesheet" href="../../game/themes/neon-gray/theme.css"><link rel="stylesheet" href="../../game/css/menu.css">
+<!-- 시안·민트 확정 + 주황·노랑을 밝기 0.7로 맞춘 모습 확인용. 게임 파일은 바꾸지 않음. 밝기=눈에 보이는 상대 휘도(직접 계산) -->
+<style>
+body{margin:0;background:#000;color:#fff;font-family:var(--font-sans);padding:24px 32px;width:1000px;box-sizing:border-box}
+h1{font-size:20px;margin:0 0 4px}p.s{margin:0 0 18px;color:#c4c4cc;font-size:13px}
+.r{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:center;margin-bottom:18px}
+.lab b{display:block;font-size:16px}.lab code{color:var(--m);font-size:13px}.lab i{display:block;font-style:normal;font-size:12px;color:#9c9ca8;margin-top:3px;line-height:16px}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cs .g{margin:0}.cs .ng-btn{width:100%}
+    /* ===== 메뉴 색 ===== */
+    .pal-pink  { --c: var(--piece-l); }
+    .pal-azure { --c: var(--neon-azure); --em: 82%; --tm: 100%; }   /* MULTI: 기본 상태에서 더 밝게 */
+    .pal-green { --c: var(--neon-green); }
+
+    /* ===== 버튼: 기본 / 호버 ===== */
+    .nb { --em: 62%; --tm: 88%; }
+    .pal-azure.nb, .pal-azure .nb { --em: 82%; --tm: 100%; }
+    .nb { --edge: color-mix(in srgb, var(--c) var(--em), #000); --fill: color-mix(in srgb, var(--c) 7%, #000); color: color-mix(in srgb, var(--c) var(--tm), #000); }
+    .nb.is-fill { --edge: var(--c); --fill: var(--c); color: var(--on-accent); }
+    .nb.is-hover { --edge: var(--c); --fill: color-mix(in srgb, var(--c) 15%, #000); color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 10px var(--c); }
+    .nb.is-hover::after { opacity: 1; border: 6px solid var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 16px var(--c); }
+    .g.hov { filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+
+    /* 홈 메뉴: 버튼을 .g 로 감싸서 레이아웃을 다시 지정 */
+    .menu .g { flex: 1 0 auto; display: flex; }
+    .menu .g > .ng-btn { flex: 1; width: 100%; justify-content: space-between; min-height: 48px; }
+    .menu .g > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+    .menu .g > .ng-btn.is-hover small { opacity: .95; }
+.pal-m{--c:var(--m);--em:62%;--tm:88%}
+</style></head><body><h1>메뉴 색 · 밝기 0.7 확인</h1>
+<p class="s">각 줄: 기본 · 호버. 불투명도는 전부 같은 값(테두리 62%·글자 88%).</p><div class="r" style="--m:#00f0ff"><div class="lab"><b>시안(청록) · 확정</b><code>#00f0ff</code><i>밝기 0.70 · 그대로 사용</i></div><div class="cs"><div class="g pal-m"><button class="ng-btn ng-cut nb">Multi <small>기본</small></button></div><div class="g hov pal-m"><button class="ng-btn ng-cut nb is-hover">Multi <small>호버</small></button></div></div></div><div class="r" style="--m:#2bffc6"><div class="lab"><b>민트 · 확정</b><code>#2bffc6</code><i>밝기 0.76 · 그대로 사용</i></div><div class="cs"><div class="g pal-m"><button class="ng-btn ng-cut nb">Multi <small>기본</small></button></div><div class="g hov pal-m"><button class="ng-btn ng-cut nb is-hover">Multi <small>호버</small></button></div></div></div><div class="r" style="--m:#ffd735"><div class="lab"><b>노랑 · 0.7</b><code>#ffd735</code><i>#ffcc00(0.64)에 흰색 21% 섞음 → 0.70. 노랑다움 유지</i></div><div class="cs"><div class="g pal-m"><button class="ng-btn ng-cut nb">Multi <small>기본</small></button></div><div class="g hov pal-m"><button class="ng-btn ng-cut nb is-hover">Multi <small>호버</small></button></div></div></div><div class="r" style="--m:#ffd1b0"><div class="lab"><b>주황 · 0.7 (흰색 섞기)</b><code>#ffd1b0</code><i>#ff7a1a(0.35)에 흰색 65% 섞음 → 0.70. 복숭아색에 가까워짐</i></div><div class="cs"><div class="g pal-m"><button class="ng-btn ng-cut nb">Multi <small>기본</small></button></div><div class="g hov pal-m"><button class="ng-btn ng-cut nb is-hover">Multi <small>호버</small></button></div></div></div><div class="r" style="--m:#ffa500"><div class="lab"><b>주황 · 참고: 색을 지키는 선</b><code>#ffa500</code><i>주황으로 보이는 한계 근처(0.48). 0.7로 올리려면 #ffd800 = 노랑이 됨</i></div><div class="cs"><div class="g pal-m"><button class="ng-btn ng-cut nb">Multi <small>기본</small></button></div><div class="g hov pal-m"><button class="ng-btn ng-cut nb is-hover">Multi <small>호버</small></button></div></div></div></body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>시안 · 설정 창 (GAME / CONTROLS 탭)</title>
+  <!-- 시안 전용 페이지: 게임 파일은 바꾸지 않고, 실제 CSS(theme.css)를 불러와 설정 창 새 모양만 보여줌 -->
+  <link rel="stylesheet" href="../../game/themes/neon-gray/theme.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 32px 36px; background: var(--void); color: var(--ink); font-family: var(--font-sans); }
+    h1 { margin: 0 0 4px; font: 700 22px/1.2 var(--font-display); letter-spacing: .1em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+    .lead { margin: 0 0 20px; font-size: 13px; color: var(--ink-muted); }
+    .row2 { display: flex; gap: 32px; align-items: flex-start; }
+    .col { flex: 0 0 600px; }
+    .cap { margin: 0 0 8px; font: 600 12px/16px var(--font-display); letter-spacing: .14em; color: var(--ink-muted); }
+    .cap b { color: var(--neon-cyan); }
+
+    /* 탭 */
+    .tabs { display: flex; gap: 8px; margin: 0 0 var(--space-3); }
+    .tabs .ng-btn { min-height: 34px; padding: 8px 18px; }
+
+    /* 키 버튼 칸 */
+    .keys { display: flex; gap: 6px; flex: 0 0 auto; }
+    .keys .ng-btn { min-width: 76px; min-height: 34px; padding: 8px 10px; }
+    .keys .ng-btn.empty { color: var(--ink-faint); }
+    .keys .ng-btn.listen { --edge: var(--neon-pink); --fill: var(--neon-pink-dim); color: var(--neon-pink); }
+    .scroll { max-height: 560px; overflow: hidden; }
+    .note { margin: 0 0 var(--space-3); padding: 8px 10px; border-left: 3px solid var(--signal-amber); background: var(--surface-100);
+      font: 400 12px/18px var(--font-sans); color: var(--signal-amber); }
+    .fixed { margin: 6px 0 var(--space-3); font: 400 12px/18px var(--font-sans); color: var(--ink-faint); }
+    .ng-dialog { width: 600px; }
+    .ng-dialog__actions { justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <h1>SETTINGS 시안</h1>
+  <p class="lead">설정 창이 길어져서 <b>GAME / CONTROLS</b> 두 탭으로 나눕니다. 왼쪽은 지금 있는 항목(GAME), 오른쪽이 새로 생기는 CONTROLS 입니다. (시안이며 게임에는 아직 적용 안 됨)</p>
+
+  <div class="row2">
+    <!-- ===== 왼쪽: GAME 탭 ===== -->
+    <div class="col">
+      <p class="cap">① <b>GAME</b> 탭 (기존 항목 그대로)</p>
+      <div class="ng-dialog ng-dialog--info ng-cut">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 class="ng-dialog__title">Settings</h3>
+          <div class="tabs">
+            <button class="ng-btn ng-cut ng-btn--secondary">Game</button>
+            <button class="ng-btn ng-cut ng-btn--ghost">Controls</button>
+          </div>
+          <div class="setting-row"><div><div class="setting-name">SONIC DROP</div><div class="setting-desc">ON: 공중에서 Space = 바닥까지만, 한 번 더 누르면 고정</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">ON</button></div>
+          <div class="setting-row"><div><div class="setting-name">SOFT DROP</div><div class="setting-desc">↓ 키를 누르고 있을 때 낙하 속도</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">600%</button></div>
+          <div class="setting-row"><div><div class="setting-name">GHOST</div><div class="setting-desc">블록이 떨어질 위치를 테두리로 표시</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">ON</button></div>
+          <div class="setting-row"><div><div class="setting-name">NEXT</div><div class="setting-desc">다음 블록 표시 개수</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">5</button></div>
+          <div class="setting-row"><div><div class="setting-name">SOUND EFFECTS</div><div class="setting-desc">이동·회전·줄 삭제 효과음</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">ON</button></div>
+          <div class="setting-row"><div><div class="setting-name">MUSIC</div><div class="setting-desc">게임 중 배경음</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">ON</button></div>
+          <div class="setting-row"><div><div class="setting-name">VOLUME</div><div class="setting-desc">전체 소리 크기</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">50%</button></div>
+        </div>
+        <div class="ng-dialog__actions"><span></span><button class="ng-btn ng-cut ng-btn--primary">Close<kbd>ESC</kbd></button></div>
+      </div>
+    </div>
+
+    <!-- ===== 오른쪽: CONTROLS 탭 ===== -->
+    <div class="col">
+      <p class="cap">② <b>CONTROLS</b> 탭 (새로 추가) · 동작마다 키 2개까지</p>
+      <div class="ng-dialog ng-dialog--info ng-cut">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 class="ng-dialog__title">Settings</h3>
+          <div class="tabs">
+            <button class="ng-btn ng-cut ng-btn--ghost">Game</button>
+            <button class="ng-btn ng-cut ng-btn--secondary">Controls</button>
+          </div>
+          <div class="scroll">
+            <div class="setting-row"><div><div class="setting-name">DAS</div><div class="setting-desc">꾹 누른 뒤 자동 이동이 시작되기까지 시간</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">167ms</button></div>
+            <div class="setting-row"><div><div class="setting-name">ARR</div><div class="setting-desc">자동 이동 때 한 칸 가는 간격 (0 = 벽까지 한 번에)</div></div><button class="ng-btn ng-cut ng-btn--secondary setting-toggle">33ms</button></div>
+            <div class="setting-row"><div class="setting-name">MOVE LEFT</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">←</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+            <div class="setting-row"><div class="setting-name">MOVE RIGHT</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">→</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+            <div class="setting-row"><div class="setting-name">SOFT DROP</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">↓</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+            <div class="setting-row"><div class="setting-name">DROP (SPACE)</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">SPACE</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+            <div class="setting-row"><div class="setting-name">ROTATE CW</div><div class="keys"><button class="ng-btn ng-cut listen">Press key…</button><button class="ng-btn ng-cut ng-btn--ghost">X</button></div></div>
+            <div class="setting-row"><div class="setting-name">ROTATE CCW</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">Z</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+            <div class="setting-row"><div class="setting-name">HOLD</div><div class="keys"><button class="ng-btn ng-cut ng-btn--ghost">C</button><button class="ng-btn ng-cut ng-btn--ghost empty">—</button></div></div>
+          </div>
+          <p class="fixed">고정 키: ESC = 일시정지 · R = 다시하기 (바꿀 수 없음)</p>
+          <p class="note">예시 안내: "Z" 키는 이미 ROTATE CCW에 쓰이고 있어요. 다른 키를 눌러 주세요.</p>
+        </div>
+        <div class="ng-dialog__actions"><button class="ng-btn ng-cut ng-btn--ghost">Reset keys</button><button class="ng-btn ng-cut ng-btn--primary">Close<kbd>ESC</kbd></button></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

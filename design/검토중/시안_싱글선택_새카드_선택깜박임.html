@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시안: 싱글 선택 · 새 카드 + 선택 깜박임</title>
+  <!-- 싱글 선택 시안 + 선택(클릭·Enter) 때 보라 깜박임. 카드를 클릭하면 0.5초간 5번 깜박이는 연출만 재생(이동 없음). 기존 모드 카드와 같은 방식: 선이 보라로 바뀌고 안쪽 바탕·글자가 100ms씩 켜졌다 꺼짐. 게임 파일은 바꾸지 않음. 주소 끝 #sel-on / #sel-off = 켜진/꺼진 순간을 멈춘 화면(확인용) -->
+  <link rel="stylesheet" href="../../game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="../../game/css/layout.css">
+  <link rel="stylesheet" href="../../game/css/menu.css">
+<style>
+  /* 싱글 선택용: 큰 카드(제목·설명·최고 점수를 세로로) */
+  .split.single .menu > .ng-menu-card { flex: 1 0 auto; width: 100%; }
+  .split.single .ng-menu-card__in > i { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 14px var(--space-6); }
+  .split.single .ng-menu-card small { text-align: left; line-height: 17px; }
+  .ng-menu-card .best { color: var(--c); }
+  .ng-menu-card .best b { color: var(--ink); text-transform: none; }
+  .ng-menu-card .best span { color: var(--c); }
+  /* ===== 선택(.is-selected): 보라 깜박임 0.5초 = 100ms × 5번 (single.html 이동 대기 500ms와 같게) ===== */
+  .ng-menu-card.is-selected { --c: var(--neon-violet); --c2: var(--neon-violet); }
+  .ng-menu-card.is-selected .ng-menu-card__in > i { animation: nc-fill 100ms linear 5; }
+  .ng-menu-card.is-selected b, .ng-menu-card.is-selected small, .ng-menu-card.is-selected .best span { animation: nc-text 100ms linear 5; }
+  .ng-menu-card.is-selected .best { color: var(--neon-violet); }
+  @keyframes nc-fill { 0%, 49.9% { background: var(--neon-violet); } 50%, 100% { background: var(--neon-violet-dim); } }
+  @keyframes nc-text { 0%, 49.9% { color: var(--on-accent); } 50%, 100% { color: var(--ink); } }
+  .freeze-on .is-selected, .freeze-on .is-selected * { animation-play-state: paused !important; animation-delay: -20ms !important; }
+  .freeze-off .is-selected, .freeze-off .is-selected * { animation-play-state: paused !important; animation-delay: -70ms !important; }
+  .tip-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 400 12px/16px var(--font-sans); color: var(--ink-faint); }
+</style>
+</head>
+<body class="menu-page">
+  <div class="ng-strip"></div>
+
+  <div id="app">
+    <div class="page-head">
+      <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+      <button class="ng-btn ng-cut ng-btn--ghost" id="back">Back<kbd>ESC</kbd></button>
+    </div>
+
+    <main class="split single">
+      <section class="panel">
+        <div class="panel-head">LEADERBOARD · 60 SEC</div>
+        <div class="panel-body">
+          <ol class="board-list">
+            <li class="me"><span class="r">—</span><span class="n" id="lb-name">PLAYER01</span><span class="s" id="lb-score">23,150</span></li>
+          </ol>
+          <div class="note">지금은 이 브라우저의 내 기록만 보입니다.<br>다른 사람과의 순위는 서버 연결 후 공개됩니다.</div>
+        </div>
+      </section>
+
+      <nav class="menu" id="menu">
+        <button class="ng-menu-card " style="--c:var(--neon-mint);--c2:var(--neon-pink)"><span class="ng-menu-card__in"><i><b>Tetris</b><small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small><span class="best"><span>HIGH SCORE</span><b>128,400</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--pink"><span class="ng-menu-card__in"><i><b>60 Sec</b><small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small><span class="best"><span>HIGH SCORE</span><b>23,150</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--cyan"><span class="ng-menu-card__in"><i><b>T-Spin Practice</b><small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+      </nav>
+    </main>
+
+    <div class="help">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로</div>
+  </div>
+
+    <div class="tip-bar">카드를 클릭하면 선택 동작(보라 깜박임 0.5초)이 재생됩니다. 시안이라 이동하지 않습니다.</div>
+  <script>
+    var cards = document.querySelectorAll(".ng-menu-card");
+    cards.forEach(function (c) {
+      c.addEventListener("click", function () {
+        c.classList.remove("is-selected", "is-hover"); void c.offsetWidth;
+        c.classList.add("is-selected", "is-hover");
+        setTimeout(function () { c.classList.remove("is-selected", "is-hover"); }, 800);
+      });
+    });
+    if (location.hash === "#hover") cards[1].classList.add("is-hover");
+    if (location.hash === "#sel-on" || location.hash === "#sel-off") {
+      cards[1].classList.add("is-selected", "is-hover");
+      document.documentElement.classList.add(location.hash === "#sel-on" ? "freeze-on" : "freeze-off");
+    }
+  </script>
+</body>
+</html>

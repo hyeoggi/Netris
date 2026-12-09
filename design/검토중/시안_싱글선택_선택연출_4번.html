@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>시안: 싱글 선택 · 선택 연출 4번 · 눌림 + 나머지 어두워짐</title>
+  <!-- 싱글 선택 시안 · 선택 연출 4번 · 눌림 + 나머지 어두워짐. 카드를 클릭하면 연출만 재생(이동 없음, 1.1초 뒤 원상 복귀). 보라 깜박임은 쓰지 않음. 주소 끝 #end = 연출이 끝난 순간(캡처용). 게임 파일은 바꾸지 않음 -->
+  <link rel="stylesheet" href="../../game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="../../game/css/layout.css">
+  <link rel="stylesheet" href="../../game/css/menu.css">
+<style>
+  /* 싱글 선택용: 큰 카드(제목·설명·최고 점수를 세로로) */
+  .split.single .menu > .ng-menu-card { flex: 1 0 auto; width: 100%; }
+  .split.single .ng-menu-card__in > i { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 14px var(--space-6); }
+  .split.single .ng-menu-card small { text-align: left; line-height: 17px; }
+  .ng-menu-card .best { color: var(--c); }
+  .ng-menu-card .best b { color: var(--ink); text-transform: none; }
+  .ng-menu-card .best span { color: var(--c); }
+
+  .tip-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); font: 400 12px/16px var(--font-sans); color: var(--ink-faint); }
+  .noanim, .noanim *, .noanim *::before, .noanim *::after { transition: none !important; }
+  /* 선택 연출 4번: 선택 카드는 눌림 + 번짐 최대, 나머지는 어두워짐 */
+  .ng-menu-card { transition: transform 120ms ease-out, filter 200ms; }
+  .ng-menu-card.is-selected { transform: scale(.965); filter: drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 20px var(--c2)); }
+  .menu.has-sel .ng-menu-card:not(.is-selected) { filter: brightness(.3); }
+</style>
+</head>
+<body class="menu-page">
+  <div class="ng-strip"></div>
+
+  <div id="app">
+    <div class="page-head">
+      <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+      <button class="ng-btn ng-cut ng-btn--ghost" id="back">Back<kbd>ESC</kbd></button>
+    </div>
+
+    <main class="split single">
+      <section class="panel">
+        <div class="panel-head">LEADERBOARD · 60 SEC</div>
+        <div class="panel-body">
+          <ol class="board-list">
+            <li class="me"><span class="r">—</span><span class="n" id="lb-name">PLAYER01</span><span class="s" id="lb-score">23,150</span></li>
+          </ol>
+          <div class="note">지금은 이 브라우저의 내 기록만 보입니다.<br>다른 사람과의 순위는 서버 연결 후 공개됩니다.</div>
+        </div>
+      </section>
+
+      <nav class="menu" id="menu">
+        <button class="ng-menu-card " style="--c:var(--neon-mint);--c2:var(--neon-pink)"><span class="ng-menu-card__in"><i><b>Tetris</b><small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small><span class="best"><span>HIGH SCORE</span><b>128,400</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--pink"><span class="ng-menu-card__in"><i><b>60 Sec</b><small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small><span class="best"><span>HIGH SCORE</span><b>23,150</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--cyan"><span class="ng-menu-card__in"><i><b>T-Spin Practice</b><small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+      </nav>
+    </main>
+
+    <div class="help">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로</div>
+  </div>
+
+    <div class="tip-bar">선택한 카드는 살짝 눌리며(3.5% 작아짐) 번짐이 최대가 되고, 나머지 두 카드는 어두워집니다(0.2초). 시안이라 이동하지 않습니다.</div>
+  <script>
+    var menu = document.getElementById("menu"), cards = [].slice.call(document.querySelectorAll(".ng-menu-card")), timer = null;
+    function reset() { menu.classList.remove("has-sel"); cards.forEach(function (x) { x.classList.remove("is-selected", "is-hover"); }); }
+    function play(c, keep) {
+      clearTimeout(timer); reset(); void c.offsetWidth;
+      menu.classList.add("has-sel"); c.classList.add("is-selected", "is-hover");
+      if (!keep) timer = setTimeout(reset, 1100);
+    }
+    cards.forEach(function (c) { c.addEventListener("click", function () { play(c); }); });
+    if (location.hash === "#end") { document.documentElement.classList.add("noanim"); play(cards[1], true); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../game/themes/neon-gray/theme.css"><link rel="stylesheet" href="../../game/css/menu.css">
+<style>
+body{margin:0;background:#000;color:#fff;font-family:var(--font-sans);padding:28px 36px;width:1100px;box-sizing:border-box}
+h2{font-size:18px;margin:0 0 14px;font-weight:600}h2 small{color:#c4c4cc;font-weight:400;font-size:13px;margin-left:10px}
+.rowbox{margin-bottom:30px}.menu{display:grid!important;grid-template-columns:repeat(3,1fr);gap:22px;width:auto!important;position:static!important}
+.menu .g{margin:0}.menu .ng-btn{width:100%}
+    /* ===== 메뉴 색 ===== */
+    .pal-pink  { --c: var(--piece-l); }
+    .pal-azure { --c: var(--neon-azure); --em: 82%; --tm: 100%; }   /* MULTI: 기본 상태에서 더 밝게 */
+    .pal-green { --c: var(--neon-green); }
+
+    /* ===== 버튼: 기본 / 호버 ===== */
+    .nb { --em: 62%; --tm: 88%; }
+    .pal-azure.nb, .pal-azure .nb { --em: 82%; --tm: 100%; }
+    .nb { --edge: color-mix(in srgb, var(--c) var(--em), #000); --fill: color-mix(in srgb, var(--c) 7%, #000); color: color-mix(in srgb, var(--c) var(--tm), #000); }
+    .nb.is-fill { --edge: var(--c); --fill: var(--c); color: var(--on-accent); }
+    .nb.is-hover { --edge: var(--c); --fill: color-mix(in srgb, var(--c) 15%, #000); color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 10px var(--c); }
+    .nb.is-hover::after { opacity: 1; border: 6px solid var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 16px var(--c); }
+    .g.hov { filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+
+    /* 홈 메뉴: 버튼을 .g 로 감싸서 레이아웃을 다시 지정 */
+    .menu .g { flex: 1 0 auto; display: flex; }
+    .menu .g > .ng-btn { flex: 1; width: 100%; justify-content: space-between; min-height: 48px; }
+    .menu .g > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+    .menu .g > .ng-btn.is-hover small { opacity: .95; }
+.after .pal-pink{--c:#ff89c7}.after .pal-azure{--c:#65b5ff}.after .pal-green{--c:#2dc96b}
+.after .nb,.after .pal-azure.nb,.after .pal-azure .nb{--em:82%;--tm:100%}
+</style></head><body>
+<div class="rowbox"><h2>지금<small>테두리 밝기: 분홍 0.15 · 파랑 0.28 · 초록 0.47 / 불투명도: 파랑만 82%·100%, 나머지 62%·88%</small></h2>
+<nav class="menu">
+<div class="g pal-pink"><button class="ng-btn ng-cut nb">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></div>
+<div class="g pal-azure"><button class="ng-btn ng-cut nb">Multi <small>준비 중 · 서버 연결 후</small></button></div>
+<div class="g pal-green"><button class="ng-btn ng-cut nb">Settings <small>키·소리·소닉 드롭</small></button></div></nav></div>
+<div class="rowbox after"><h2>통일 안<small>보이는 테두리 밝기 모두 0.28 · 불투명도 세 카드 모두 테두리 82%·글자 100%·바탕 7% (분홍 #ff89c7 · 파랑 #65b5ff · 초록 #2dc96b)</small></h2>
+<nav class="menu">
+<div class="g pal-pink"><button class="ng-btn ng-cut nb">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></div>
+<div class="g pal-azure"><button class="ng-btn ng-cut nb">Multi <small>준비 중 · 서버 연결 후</small></button></div>
+<div class="g pal-green"><button class="ng-btn ng-cut nb">Settings <small>키·소리·소닉 드롭</small></button></div></nav></div>
+</body></html>

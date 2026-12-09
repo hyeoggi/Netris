@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>메뉴 색 새 후보 3</title>
+<link rel="stylesheet" href="../../game/themes/neon-gray/theme.css"><link rel="stylesheet" href="../../game/css/menu.css">
+<!-- 주황·노랑 취소 후 새 네온 색 후보 3개(마젠타·라벤더·아이스 화이트). 위: 이미 쓰는/확정 색, 아래: 새 후보. 게임 파일은 바꾸지 않음. 밝기=눈에 보이는 상대 휘도(직접 계산), 각도=색상환 위치 -->
+<style>
+body{margin:0;background:#000;color:#fff;font-family:var(--font-sans);padding:24px 32px;width:1100px;box-sizing:border-box}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;color:#c4c4cc;font-weight:500;margin:20px 0 10px}
+.row{display:grid;gap:18px}.r4{grid-template-columns:repeat(4,1fr)}.r3{grid-template-columns:repeat(3,1fr)}
+.c .g{margin:0}.c .ng-btn{width:100%}.c code{display:block;margin-top:6px;font-size:12px;color:var(--m)}.c i{font-style:normal;font-size:12px;color:#9c9ca8}
+    /* ===== 메뉴 색 ===== */
+    .pal-pink  { --c: var(--piece-l); }
+    .pal-azure { --c: var(--neon-azure); --em: 82%; --tm: 100%; }   /* MULTI: 기본 상태에서 더 밝게 */
+    .pal-green { --c: var(--neon-green); }
+
+    /* ===== 버튼: 기본 / 호버 ===== */
+    .nb { --em: 62%; --tm: 88%; }
+    .pal-azure.nb, .pal-azure .nb { --em: 82%; --tm: 100%; }
+    .nb { --edge: color-mix(in srgb, var(--c) var(--em), #000); --fill: color-mix(in srgb, var(--c) 7%, #000); color: color-mix(in srgb, var(--c) var(--tm), #000); }
+    .nb.is-fill { --edge: var(--c); --fill: var(--c); color: var(--on-accent); }
+    .nb.is-hover { --edge: var(--c); --fill: color-mix(in srgb, var(--c) 15%, #000); color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 10px var(--c); }
+    .nb.is-hover::after { opacity: 1; border: 6px solid var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 16px var(--c); }
+    .g.hov { filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+
+    /* 홈 메뉴: 버튼을 .g 로 감싸서 레이아웃을 다시 지정 */
+    .menu .g { flex: 1 0 auto; display: flex; }
+    .menu .g > .ng-btn { flex: 1; width: 100%; justify-content: space-between; min-height: 48px; }
+    .menu .g > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+    .menu .g > .ng-btn.is-hover small { opacity: .95; }
+.pal-m{--c:var(--m);--em:62%;--tm:88%}
+</style></head><body><h1>메뉴 색 · 새 후보 3개</h1>
+<h2>이미 쓰는 색 · 확정한 색</h2><div class="row r4"><div class="c" style="--m:#ff0a8a"><div class="g pal-m" style="--m:#ff0a8a"><button class="ng-btn ng-cut nb">Single <small>밝기 0.23</small></button></div><code>#ff0a8a</code></div><div class="c" style="--m:#39ff88"><div class="g pal-m" style="--m:#39ff88"><button class="ng-btn ng-cut nb">Settings <small>밝기 0.74</small></button></div><code>#39ff88</code></div><div class="c" style="--m:#00f0ff"><div class="g pal-m" style="--m:#00f0ff"><button class="ng-btn ng-cut nb">시안 <small>밝기 0.70</small></button></div><code>#00f0ff</code></div><div class="c" style="--m:#2bffc6"><div class="g pal-m" style="--m:#2bffc6"><button class="ng-btn ng-cut nb">민트 <small>밝기 0.76</small></button></div><code>#2bffc6</code></div></div>
+<h2>새 후보 (불투명도는 전부 같은 값: 테두리 62%·글자 88%)</h2><div class="row r3"><div class="c" style="--m:#ff4df0"><div class="g pal-m" style="--m:#ff4df0"><button class="ng-btn ng-cut nb">마젠타 <small>밝기 0.33 · 305°</small></button></div><code>#ff4df0</code><i>분홍(329°)과 가까움</i></div><div class="c" style="--m:#b49bff"><div class="g pal-m" style="--m:#b49bff"><button class="ng-btn ng-cut nb">라벤더 <small>밝기 0.40 · 255°</small></button></div><code>#b49bff</code><i>보라(276°, 선택 깜박임)와 가까움</i></div><div class="c" style="--m:#e6f7ff"><div class="g pal-m" style="--m:#e6f7ff"><button class="ng-btn ng-cut nb">아이스 화이트 <small>밝기 0.91 · 색 없음</small></button></div><code>#e6f7ff</code><i>색이 아니라 구분은 확실, 가장 밝음</i></div></div></body></html>
