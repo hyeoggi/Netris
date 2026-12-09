@@ -1,0 +1,24 @@
+# 루트 폴더의 작업용 이미지/영상 (정리본은 docs/screenshots/ 에 있음)
+/*.png
+/*.jpg
+/*.mp4
+
+# 디자인 정리 전 백업 폴더
+/백업_디자인정리_전/
+/아카이브_이름변경전/
+
+# 운영체제·편집기 임시 파일
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 비밀 정보 (실수로 올라가지 않도록)
+.env
+.env.*
+*.key
+*.pem
+
+# Claude Code 개인 설정
+.claude/settings.local.json

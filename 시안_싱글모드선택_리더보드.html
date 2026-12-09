@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안: 싱글 모드 선택 + 60초 리더보드</title>
+<!-- 싱글 모드 선택 + 60초 리더보드 시안 (그림 확인용, 동작 없음). 순위·이름·점수는 모두 예시 값 -->
+<link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+<link rel="stylesheet" href="game/css/layout.css">
+<style>
+  body { justify-content: center; min-height: 100vh; }
+  .ng-strip { position: fixed; top: 0; left: 0; }
+  .path { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%);
+    font: 500 12px/16px var(--font-mono); color: var(--ink-faint); letter-spacing: .06em; }
+  .path b { color: var(--neon-cyan); font-weight: 500; }
+  .head { width: 754px; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+  .head h1 { margin: 0; font: 700 40px/1 var(--font-display); letter-spacing: .12em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .head p { margin: var(--space-2) 0 0; font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+
+  /* 홈과 같은 배치: 왼쪽 리더보드 | 오른쪽 모드 버튼 3개(위아래), 위·아래 끝선 맞춤 */
+  .wrap { width: 754px; display: grid; grid-template-columns: 1fr 320px; column-gap: var(--space-6); align-items: stretch; }
+  .menu { order: 2; display: flex; flex-direction: column; gap: var(--space-4); }
+  .menu .ng-btn { flex: 1; width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 0 var(--space-6); }
+  .menu .ng-btn small { font: 400 12px/17px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .85; text-align: left; }
+  .menu .ng-btn .best { display: flex; width: 100%; justify-content: space-between; align-items: baseline; margin-top: 2px;
+    padding-top: 6px; border-top: 1px solid currentColor; opacity: .9; }
+  .menu .ng-btn .best span { font: 600 11px/14px var(--font-display); letter-spacing: .14em; }
+  .menu .ng-btn .best b { font: 500 18px/20px var(--font-mono); letter-spacing: 0; }
+
+  .board-list { list-style: none; margin: 0; padding: 0; }
+  .board-list li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; padding: 7px 0;
+    border-bottom: 1px solid var(--line); font: 500 14px/18px var(--font-mono); }
+  .board-list li:last-child { border-bottom: 0; }
+  .board-list .r { color: var(--ink-faint); }
+  .board-list .s { color: var(--ink); }
+  .board-list .top .r, .board-list .top .s { color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .board-list .me { color: var(--neon-cyan); }
+  .board-list .me .r, .board-list .me .s { color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+  .mine { margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--border-thin) solid var(--line-strong); }
+  .note { margin-top: var(--space-2); font: 400 11px/16px var(--font-sans); color: var(--ink-faint); }
+</style>
+</head>
+<body>
+  <div class="ng-strip"></div>
+  <div class="path">경로: HOME › <b>SINGLE</b> (2뎁스)</div>
+
+  <div class="head">
+    <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+    <button class="ng-btn ng-cut ng-btn--ghost">Back<kbd>ESC</kbd></button>
+  </div>
+
+  <main class="wrap">
+    <nav class="menu">
+      <button class="ng-btn ng-cut ng-btn--primary">Tetris
+        <small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small>
+        <span class="best"><span>HIGH SCORE</span><b>128,400</b></span></button>
+      <button class="ng-btn ng-cut ng-btn--secondary">60 Sec
+        <small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small>
+        <span class="best"><span>HIGH SCORE</span><b>23,150</b></span></button>
+      <button class="ng-btn ng-cut ng-btn--secondary">T-Spin Practice
+        <small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small>
+        <span class="best"><span>HIGH SCORE</span><b>9,600</b></span></button>
+    </nav>
+
+    <section class="panel">
+      <div class="panel-head">LEADERBOARD · 60 SEC</div>
+      <div class="panel-body">
+        <ol class="board-list">
+          <li class="top"><span class="r">01</span><span>PLAYER_A</span><span class="s">41,820</span></li>
+          <li class="top"><span class="r">02</span><span>PLAYER_B</span><span class="s">38,500</span></li>
+          <li class="top"><span class="r">03</span><span>PLAYER_C</span><span class="s">35,960</span></li>
+          <li><span class="r">04</span><span>PLAYER_D</span><span class="s">31,240</span></li>
+          <li><span class="r">05</span><span>PLAYER_E</span><span class="s">29,700</span></li>
+          <li><span class="r">06</span><span>PLAYER_F</span><span class="s">27,310</span></li>
+          <li><span class="r">07</span><span>PLAYER_G</span><span class="s">25,080</span></li>
+        </ol>
+        <ol class="board-list mine">
+          <li class="me"><span class="r">12</span><span>ME (PLAYER01)</span><span class="s">23,150</span></li>
+        </ol>
+        <div class="note">순위·이름·점수는 예시 값</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="help">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로</div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>시안 · 호버 테두리 검정 8px</title>
+  <!-- 시안 전용 페이지: 게임 파일은 바꾸지 않고, 실제 CSS(theme.css, menu.css)를 불러와 "호버 테두리"만 덧씌워 비교 -->
+  <link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="game/css/menu.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 60px 40px; background: var(--void); color: var(--ink); font-family: var(--font-sans); }
+    h1 { margin: 0 0 4px; font: 700 22px/1.2 var(--font-display); letter-spacing: .1em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+    .lead { margin: 0 0 28px; font-size: 14px; color: var(--ink-muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 306px); gap: 36px 40px; }
+    figure { margin: 0; }
+    figcaption { margin-top: 12px; font: 600 12px/1.5 var(--font-display); letter-spacing: .1em; }
+    figcaption small { display: block; margin-top: 2px; font: 400 12px/1.5 var(--font-mono); letter-spacing: 0; color: var(--ink-faint); }
+    nav.menu { width: 306px; height: 118px; }
+
+    /* 호버(포커스) 테두리: 버튼 안쪽 4px 위치에 그려지는 사각 테두리 */
+    .ring::after { opacity: 1; }
+    .ring-now::after   { border-width: 2px; border-color: var(--on-accent); }   /* 지금: 검정 2px */
+    .ring-black8::after { border-width: 8px; border-color: var(--on-accent); }  /* 시안: 검정 8px (--on-accent = #000) */
+  </style>
+</head>
+<body>
+  <h1>HOVER BORDER · BLACK 8px</h1>
+  <p class="lead">검정 테두리를 8px(지금의 4배)로 키운 모습. 왼쪽부터 지금 / 핑크 버튼 / 어두운 버튼.</p>
+
+  <div class="grid">
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-now">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>지금 · 검정 2px<small>SINGLE (핑크 채움)</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-black8">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>검정 8px<small>SINGLE (핑크 채움)</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--ghost ring ring-black8">Settings <small>키·소리·소닉 드롭</small></button></nav>
+      <figcaption>검정 8px · 어두운 버튼<small>SETTINGS (회색 테두리 + 어두운 바탕)</small></figcaption>
+    </figure>
+  </div>
+</body>
+</html>

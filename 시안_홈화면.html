@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안: 홈 화면</title>
+<!-- 홈 화면 시안 (그림 확인용, 동작 없음). 게임 테마 파일을 그대로 씀 -->
+<link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+<link rel="stylesheet" href="game/css/layout.css">
+<style>
+  .path { width: 754px; margin-top: var(--space-4); font: 500 12px/16px var(--font-mono); color: var(--ink-faint); letter-spacing: .06em; }
+  .path b { color: var(--neon-cyan); font-weight: 500; }
+  .logo { margin: var(--space-8) 0 var(--space-2); font: 700 64px/1 var(--font-display); letter-spacing: .12em; }
+  .logo b { color: var(--neon-pink); text-shadow: var(--text-glow-pink); font-weight: 700; }
+  .sub { font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); margin-bottom: var(--space-8); }
+  body { justify-content: center; min-height: 100vh; }
+  .ng-strip { position: fixed; top: 0; left: 0; }
+  .path { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%); width: auto; margin: 0; }
+  .logo { margin-top: 0; }
+  /* 왼쪽(PLAYER+HIGH SCORE) | 오른쪽(메뉴): 위·아래 끝선 맞춤 */
+  .home { display: grid; grid-template-columns: 230px 306px; column-gap: var(--space-6); align-items: stretch; }
+  .side { display: flex; flex-direction: column; gap: var(--space-4); }
+  .side .panel:last-child { flex: 1; }
+  .menu { display: flex; flex-direction: column; gap: var(--space-3); }
+  .menu .ng-btn { width: 100%; justify-content: space-between; min-height: 48px; flex: 1; }
+  .menu .ng-btn small { font: 400 11px/14px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .75; }
+  .field { display: block; width: 100%; margin-top: var(--space-2); padding: 10px 12px; background: var(--surface-100);
+    border: var(--border-thin) solid var(--neon-cyan); color: var(--ink); font: 500 16px/20px var(--font-mono); }
+  .hint { margin-top: var(--space-2); font: 400 12px/18px var(--font-sans); color: var(--ink-faint); }
+  .score-row { margin-bottom: var(--space-4); }
+</style>
+</head>
+<body>
+  <div class="ng-strip"></div>
+  <div class="path">경로: <b>HOME</b> (1뎁스)</div>
+
+  <div class="logo"><b>NE</b>TRIS</div>
+  <div class="sub">SELECT MODE</div>
+
+  <main class="home">
+    <div class="side">
+    <section class="panel">
+      <div class="panel-head">PLAYER</div>
+      <div class="panel-body">
+        <div class="stat-label">NICKNAME</div>
+        <input class="field" value="PLAYER01" maxlength="12">
+        <div class="hint">이 브라우저에만 저장됩니다.</div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">HIGH SCORE</div>
+      <div class="panel-body">
+        <div class="score-row"><div class="stat-label">TETRIS</div><div class="stat-value accent">128,400</div></div>
+        <div class="score-row"><div class="stat-label">60 SEC</div><div class="stat-value">23,150</div></div>
+      </div>
+    </section>
+    </div>
+
+    <nav class="menu">
+      <button class="ng-btn ng-cut ng-btn--primary">SINGLE <small>TETRIS · 60 SEC · T-SPIN</small></button>
+      <button class="ng-btn ng-cut ng-btn--secondary">MULTI <small>1 VS 1 대전</small></button>
+      <button class="ng-btn ng-cut ng-btn--ghost">SETTINGS <small>키·소리·소닉 드롭</small></button>
+    </nav>
+  </main>
+
+  <div class="help">↑ ↓ 메뉴 이동 · ENTER 선택 · 점수는 예시 값</div>
+</body>
+</html>

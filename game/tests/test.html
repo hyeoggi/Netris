@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>규칙 검사</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #eee; padding: 16px; }
+    .pass { color: #4c4; } .fail { color: #f55; }
+    #summary { font-size: 20px; font-weight: bold; margin-bottom: 12px; }
+    li { margin: 3px 0; }
+  </style>
+  <script src="../js/engine/pieces.js"></script>
+  <script src="../js/engine/randomizer.js"></script>
+  <script src="../js/engine/rules.js"></script>
+  <script src="../js/engine/game.js"></script>
+  <script src="../js/device.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/practice/solver.js"></script>
+  <script src="../js/practice/examples.js"></script>
+</head>
+<body>
+  <div id="summary"></div>
+  <ul id="list"></ul>
+  <script>
+  (function () {
+    var T = Tetris, results = [];
+    function test(name, fn) {
+      try { var r = fn(); results.push({ name: name, ok: r === true, msg: r === true ? '' : String(r) }); }
+      catch (e) { results.push({ name: name, ok: false, msg: '에러: ' + e.message }); }
+    }
+    function eq(a, b, label) { return a === b ? true : (label || '') + ' 기대값 ' + b + ', 실제 ' + a; }
+
+    // 빈 보드에 원하는 블록을 놓는 도우미
+    function fresh(type) {
+      var g = new T.Game({ seed: 1 });
+      g.board.fill(0);
+      g.hold = null; g.holdUsed = false;
+      g._spawn(type);
+      return g;
+    }
+    function fillRow(g, y, emptyCols) {
+      for (var x = 0; x < 10; x++) g.board[y * 10 + x] = emptyCols.indexOf(x) >= 0 ? 0 : 1;
+    }
+    // 퍼펙트 클리어가 안 되게 남는 블록 1칸
+    function junk(g) { g.board[30 * 10 + 0] = 1; }
+    // 블록을 원하는 자리에 두고 '회전으로 들어온 것'처럼 고정 → 얻은 점수
+    function place(g, type, rot, x, y, rotated, kick) {
+      g.piece.type = type; g.piece.rot = rot; g.piece.x = x; g.piece.y = y;
+      g.lastRotate = !!rotated; g.lastKick = kick || 0;
+      var s0 = g.score;
+      g._lock();
+      return g.score - s0;
+    }
+    function set(g, list) { for (var i = 0; i < list.length; i += 2) g.board[list[i + 1] * 10 + list[i]] = 1; }
+
+    // ---- 블록 뽑기 ----
+    test('7-bag: 7개마다 7종이 1번씩', function () {
+      var bag = new T.Bag(123);
+      for (var n = 0; n < 100; n++) {
+        var set = {};
+        for (var i = 0; i < 7; i++) set[bag.next()] = true;
+        if (Object.keys(set).length !== 7) return n + '번째 묶음에 중복 있음';
+      }
+      return true;
+    });
+    test('시드가 같으면 순서가 같음', function () {
+      var a = new T.Bag(42), b = new T.Bag(42);
+      for (var i = 0; i < 70; i++) if (a.next() !== b.next()) return i + '번째 다름';
+      return true;
+    });
+    test('시드가 다르면 순서가 다름', function () {
+      var a = new T.Bag(1), b = new T.Bag(2), same = true;
+      for (var i = 0; i < 70; i++) if (a.next() !== b.next()) same = false;
+      return same ? '70개가 모두 같음' : true;
+    });
+    test('다음 블록 5개 준비', function () {
+      return eq(new T.Game({ seed: 5 }).preview().length, 5);
+    });
+
+    // ---- 모양·회전 ----
+    test('I 블록 시계 회전 = 세로 3번째 칸', function () {
+      var c = T.Pieces.cells('I', 1);
+      for (var i = 0; i < 8; i += 2) if (c[i] !== 2) return 'x=' + c[i];
+      return true;
+    });
+    test('회전 4번 하면 원래 모양', function () {
+      var g = fresh('T');
+      for (var i = 0; i < 4; i++) g._rotate(1);
+      return eq(g.piece.rot, 0, 'rot');
+    });
+    test('월킥: 왼쪽 벽에 붙은 T 회전 시 위치 보정', function () {
+      var g = fresh('T');
+      g._rotate(1);                 // 세로(오른쪽 돌기)
+      while (g._move(-1)) {}        // 왼쪽 벽까지
+      if (g.piece.x !== -1) return '벽 위치 x=' + g.piece.x;
+      var ok = g._rotate(-1);       // 원래 방향으로 → 벽에 걸림 → 오른쪽으로 1칸 보정
+      return ok && g.piece.x === 0 && g.piece.rot === 0 ? true : '보정 실패 x=' + g.piece.x;
+    });
+
+    // ---- 충돌·낙하 ----
+    test('벽 충돌: 더 못 움직이면 bump 신호', function () {
+      var g = fresh('O');
+      for (var i = 0; i < 10; i++) g.tick({ left: true });
+      return g.piece.x === 0 && g.events.indexOf('bump') >= 0 ? true : 'x=' + g.piece.x;
+    });
+    test('레벨 1 낙하: 60프레임(1초)에 1칸', function () {
+      var g = fresh('T'), y0 = g.piece.y;
+      for (var i = 0; i < 59; i++) g.tick();
+      if (g.piece.y !== y0) return '59프레임에 이미 내려감';
+      g.tick();
+      return eq(g.piece.y, y0 + 1, 'y');
+    });
+    test('낙하 속도: 레벨 오를수록 빨라짐', function () {
+      var r = T.Rules;
+      return r.secondsPerRow(1) === 1 && r.secondsPerRow(5) < r.secondsPerRow(4) ? true : '공식 이상';
+    });
+    test('소프트 드롭: 1칸당 1점', function () {
+      var g = fresh('T'), y0 = g.piece.y;
+      for (var i = 0; i < 30; i++) g.tick({ softDrop: true });
+      return eq(g.score, g.piece.y - y0, '점수');
+    });
+    test('소프트 드롭 속도 %: 200%보다 800%가 더 많이 내려감, 값 없으면 600%', function () {
+      function fall(f) {
+        var g = new T.Game({ queue: ['T'], softDropFactor: f }), y0 = g.piece.y;
+        for (var i = 0; i < 60; i++) g.tick({ softDrop: true });
+        return g.piece.y - y0;
+      }
+      var d = new T.Game({ queue: ['T'] });
+      if (d.softDropFactor !== 6) return '기본값이 6배가 아님';
+      return fall(8) > fall(2) && fall(2) >= 2 ? true : '200%=' + fall(2) + '칸, 800%=' + fall(8) + '칸';
+    });
+    test('소닉 드롭: Space 한 번 = 바닥까지, 고정 전에 회전 가능', function () {
+      var g = new T.Game({ queue: ['T'], sonicDrop: true });
+      g.tick({ hardDrop: true });
+      if (g.pieceCount !== 0 || !g.grounded()) return '바닥까지 내려가지 않았거나 고정됨';
+      g.tick({ cw: true });
+      return g.pieceCount === 0 && g.piece.rot === 1 ? true : '회전 안 됨 또는 이미 고정 (rot=' + g.piece.rot + ')';
+    });
+    test('하드 드롭: 1칸당 2점 + 즉시 고정', function () {
+      var g = fresh('T'), dist = g.ghostY() - g.piece.y;
+      g.tick({ hardDrop: true });
+      return g.pieceCount === 1 && g.score === dist * 2 ? true : '점수 ' + g.score + ', 기대 ' + dist * 2;
+    });
+
+    // ---- 바닥 고정 ----
+    test('바닥 고정: 0.5초(30프레임) 후 고정', function () {
+      var g = fresh('T');
+      g.piece.y = g.ghostY(); g.lowestY = g.piece.y;
+      for (var i = 0; i < 29; i++) g.tick();
+      if (g.pieceCount !== 0) return '29프레임에 고정됨';
+      g.tick();
+      return eq(g.pieceCount, 1, '고정 수');
+    });
+    test('바닥 고정: 움직이면 연장, 15번 넘으면 바로 고정', function () {
+      var g = fresh('T');
+      g.piece.y = g.ghostY(); g.lowestY = g.piece.y;
+      for (var i = 0; i < 14; i++) g.tick(i % 2 ? { right: true } : { left: true });
+      if (g.pieceCount !== 0) return '14번에 고정됨';
+      g.tick({ left: true });
+      return eq(g.pieceCount, 1, '15번째 고정');
+    });
+
+    // ---- 줄 삭제·점수·레벨 ----
+    test('1줄 삭제 = 100 × 레벨', function () {
+      var g = fresh('I');
+      fillRow(g, 39, [3, 4, 5, 6]); junk(g);
+      var dist = g.ghostY() - g.piece.y;
+      g.tick({ hardDrop: true });
+      if (g.lines !== 1) return '줄 ' + g.lines;
+      for (var x = 0; x < 10; x++) if (g.board[39 * 10 + x]) return '맨 아래줄이 남아 있음';
+      return eq(g.score, 100 + dist * 2, '점수');
+    });
+    test('4줄 삭제(테트리스) = 800', function () {
+      var g = fresh('I');
+      for (var y = 36; y < 40; y++) fillRow(g, y, [9]);
+      junk(g);
+      g.piece.rot = 1; g.piece.x = 7; // 세로 I, 9번째 칸
+      var dist = g.ghostY() - g.piece.y;
+      g.tick({ hardDrop: true });
+      return g.lines === 4 && g.score === 800 + dist * 2 ? true : '줄 ' + g.lines + ', 점수 ' + g.score;
+    });
+    test('10줄마다 레벨 상승 (점수는 지우기 전 레벨)', function () {
+      var g = fresh('I');
+      g.lines = 9;
+      fillRow(g, 39, [3, 4, 5, 6]); junk(g);
+      var dist = g.ghostY() - g.piece.y;
+      g.tick({ hardDrop: true });
+      return g.level === 2 && g.score === 100 + dist * 2 ? true : '레벨 ' + g.level + ', 점수 ' + g.score;
+    });
+
+    // ---- 3단계: T-스핀·백투백·콤보·퍼펙트 클리어 (PRD v0.2) ----
+    test('T-스핀 판정: 회전하면 기록, 이동·낙하하면 지움', function () {
+      var g = fresh('T');
+      g._rotate(1);
+      if (!g.lastRotate) return '회전 후 기록 안 됨';
+      g._move(1);
+      if (g.lastRotate) return '이동 후에도 남음';
+      g._rotate(1);
+      for (var i = 0; i < 60 && g.lastRotate; i++) g.tick();
+      return g.lastRotate ? '낙하 후에도 남음' : true;
+    });
+    // T-스핀 더블 자리: T가 아래를 보고(rot 2) 3~5번 칸에 끼워짐
+    function tsdBoard(g) {
+      fillRow(g, 38, [3, 4, 5]); fillRow(g, 39, [4]);
+      set(g, [3, 37]); // 위쪽 처마 (뒤쪽 모서리 1칸)
+    }
+    test('T-스핀 더블 = 1200', function () {
+      var g = fresh('T'); tsdBoard(g);
+      var pts = place(g, 'T', 2, 3, 37, true);
+      if (g.lines !== 2) return '줄 ' + g.lines;
+      if (g.action.lines.join() !== 'T-SPIN DOUBLE') return '표시 ' + g.action.lines.join();
+      return eq(pts, 1200, '점수');
+    });
+    test('같은 자리라도 회전 없이 놓으면 일반 DOUBLE = 300', function () {
+      var g = fresh('T'); tsdBoard(g);
+      return eq(place(g, 'T', 2, 3, 37, false), 300, '점수');
+    });
+    // 미니 T-스핀 싱글 자리: T가 위를 보고(rot 0) 바닥 왼쪽 0~2번 칸
+    function miniBoard(g) { fillRow(g, 39, [0, 1, 2]); set(g, [2, 38]); }
+    test('미니 T-스핀 싱글 = 200 (앞쪽 모서리 1칸만 막힘)', function () {
+      var g = fresh('T'); miniBoard(g);
+      var pts = place(g, 'T', 0, 0, 38, true);
+      if (g.action.lines.join() !== 'MINI T-SPIN SINGLE') return '표시 ' + g.action.lines.join();
+      return eq(pts, 200, '점수');
+    });
+    test('월킥 5번째로 들어가면 미니도 일반 T-스핀 싱글 = 800', function () {
+      var g = fresh('T'); miniBoard(g);
+      return eq(place(g, 'T', 0, 0, 38, true, 4), 800, '점수');
+    });
+    test('미니 T-스핀 (줄 없음) = 100, 콤보 초기화', function () {
+      var g = fresh('T'); fillRow(g, 39, [0, 1, 2, 9]); set(g, [2, 38]);
+      g.combo = 3;
+      var pts = place(g, 'T', 0, 0, 38, true);
+      return pts === 100 && g.combo === -1 ? true : '점수 ' + pts + ', 콤보 ' + g.combo;
+    });
+    test('백투백: 연속 테트리스 = 800 × 1.5 = 1200', function () {
+      var g = fresh('I');
+      for (var y = 36; y < 40; y++) fillRow(g, y, [9]);
+      junk(g); g.b2b = true;
+      var pts = place(g, 'I', 1, 7, 36);
+      if (g.action.lines[0] !== 'B2B') return 'B2B 표시 없음';
+      return pts === 1200 && g.b2b ? true : '점수 ' + pts;
+    });
+    test('백투백: 일반 1줄 삭제하면 끊김, 줄 없는 놓기는 유지', function () {
+      var g = fresh('O'); junk(g); g.b2b = true;
+      place(g, 'O', 0, 0, 38);                 // 줄 없음
+      if (!g.b2b) return '줄 없는 놓기에 끊김';
+      fillRow(g, 39, [4, 5]); fillRow(g, 38, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]); set(g, [0, 38, 1, 38]);
+      place(g, 'O', 0, 4, 38);                 // 1줄
+      return g.b2b ? '1줄 삭제 후에도 유지' : true;
+    });
+    test('콤보: 3번째 연속 삭제 = 100 + 50 × 3', function () {
+      var g = fresh('I');
+      fillRow(g, 39, [3, 4, 5, 6]); junk(g); g.combo = 2;
+      var pts = place(g, 'I', 0, 3, 38);
+      if (g.action.lines.join() !== 'SINGLE,3 COMBO') return '표시 ' + g.action.lines.join();
+      return eq(pts, 250, '점수');
+    });
+    test('퍼펙트 클리어: 1줄 = 100 + 800', function () {
+      var g = fresh('I');
+      fillRow(g, 39, [3, 4, 5, 6]);
+      var pts = place(g, 'I', 0, 3, 38);
+      if (g.action.lines.indexOf('PERFECT CLEAR') < 0) return 'PC 표시 없음';
+      return eq(pts, 900, '점수');
+    });
+    test('퍼펙트 클리어: B2B 테트리스 = 1200 + 3200 = 4400 (PRD 예시)', function () {
+      var g = fresh('I');
+      for (var y = 36; y < 40; y++) fillRow(g, y, [9]);
+      g.b2b = true;
+      return eq(place(g, 'I', 1, 7, 36), 4400, '점수');
+    });
+    test('레벨 곱하기: 레벨 3 T-스핀 더블 = 3600', function () {
+      var g = fresh('T'); tsdBoard(g); g.level = 3; g.lines = 20;
+      return eq(place(g, 'T', 2, 3, 37, true), 3600, '점수');
+    });
+
+    // ---- 홀드·게임오버 ----
+    test('홀드: 블록 하나당 1번만', function () {
+      var g = new T.Game({ seed: 7 }), first = g.piece.type;
+      g.tick({ hold: true });
+      if (g.hold !== first) return '홀드 안 됨';
+      var second = g.piece.type;
+      g.tick({ hold: true });
+      return g.piece.type === second && g.hold === first ? true : '두 번째 홀드가 실행됨';
+    });
+    test('게임오버: 나올 자리가 막힘', function () {
+      var g = fresh('T');
+      for (var y = 18; y < 20; y++) fillRow(g, y, []);
+      g._spawn('T');
+      return g.over ? true : '게임오버 안 됨';
+    });
+
+    // ---- 모바일 차단 ----
+    test('모바일 판별 함수 동작 (이 PC = 모바일 아님)', function () {
+      return T.Device.isMobile() === false ? true : '모바일로 판별됨';
+    });
+
+    // ---- 딜레이 점검: 계산 속도 ----
+    var perf = '';
+    test('계산 속도: 1프레임 계산이 1ms 미만', function () {
+      var g = new T.Game({ seed: 99 }), keys = ['left', 'right', 'cw', 'ccw', 'softDrop', 'hardDrop', 'hold'];
+      var inputs = keys.map(function (k) { var o = {}; o[k] = true; return o; });
+      var n = 100000, games = 1, t0 = performance.now();
+      for (var i = 0; i < n; i++) {
+        if (g.over) { g = new T.Game({ seed: 99 + games++ }); }
+        g.tick(i % 3 ? inputs[(i * 7) % inputs.length] : null);
+      }
+      var ms = (performance.now() - t0) / n;
+      perf = '1프레임 평균 ' + ms.toFixed(4) + 'ms (허용 16.7ms), 게임 ' + games + '판 진행';
+      return ms < 1 ? true : perf;
+    });
+
+    // ---- T-스핀 연습 모드 ----
+    var S = T.Solver;
+    // 정답 경로를 실제 엔진 동작으로 입력 → 고정된 칸·이름 반환
+    function playPath(pr) {
+      var g = new T.Game({ board: pr.board, queue: ['T'] });
+      pr.path.forEach(function (m) {
+        if (m === '←') g._move(-1); else if (m === '→') g._move(1);
+        else if (m === '↻') g._rotate(1); else if (m === '↺') g._rotate(-1);
+        else { while (g.fits('T', g.piece.rot, g.piece.x, g.piece.y + 1)) { g.piece.y++; g.lastRotate = false; } }
+      });
+      g._hardDrop();
+      return { ok: g.lastLock.cells.join() === pr.cells.join() && g.action && g.action.lines.indexOf(pr.name) >= 0, g: g };
+    }
+
+    test('연습 옵션: 시작 판 복사 + 블록 순서 T 반복', function () {
+      var b = new Uint8Array(400); b[399] = 9;
+      var g = new T.Game({ board: b, queue: ['T'] });
+      if (g.board[399] !== 9 || g.board === b) return '시작 판이 복사되지 않음';
+      if (g.piece.type !== 'T') return '첫 블록이 T가 아님';
+      g.tick({ hardDrop: true });
+      return eq(g.piece.type + g.queue.join(''), 'TT', '고정 후 다음 블록·NEXT');
+    });
+
+    test('연습 옵션: 마지막 고정 칸·줄 수 기록 (lastLock)', function () {
+      var g = fresh('T'); tsdBoard(g);
+      place(g, 'T', 2, 3, 37, true, 0);
+      return eq(g.lastLock.cells.length + '/' + g.lastLock.spin + '/' + g.lastLock.lines, '4/2/2', '칸 수/스핀/줄');
+    });
+
+    test('예제 64개: 정답 경로로 모두 성공 (실제 엔진 재생)', function () {
+      var n = (T.EXAMPLES || []).length, bad = [];
+      if (n !== 64) return '예제 수 ' + n;
+      T.EXAMPLES.forEach(function (d, i) { if (!playPath(S.fromData(d)).ok) bad.push(i + 1); });
+      return bad.length ? '실패 번호: ' + bad.join(',') : true;
+    });
+
+    test('예제: 정답 경로 없이 바로 떨어뜨리면 실패', function () {
+      var bad = 0;
+      T.EXAMPLES.forEach(function (d) { var pr = S.fromData(d); pr.path = []; if (playPath(pr).ok) bad++; });
+      return bad ? bad + '개가 그냥 떨어뜨려도 성공' : true;
+    });
+
+    test('좌우 반전 DOUBLE 16개 모두 풀림 (스테이지 4)', function () {
+      var ok = 0, all = 0;
+      T.EXAMPLES.forEach(function (d) {
+        if (d.name !== 'T-SPIN DOUBLE') return;
+        all++;
+        var m = S.mirror(d); if (m && playPath(m).ok) ok++;
+      });
+      return eq(ok + '/' + all, '16/16', '풀리는 반전 판');
+    });
+
+    // 실제 키 입력(tick)으로 예제 풀기: ↓는 바닥까지 소프트 드롭, 마지막 finish = 'space' | 'wait'(0.5초 자동 고정) | 'rotateAfterSpace'
+    // sonic = true면 연습 모드 설정(소닉 드롭)으로, ↓ 대신 Space로 바닥까지 내림
+    function playKeys(pr, finish, sonic) {
+      var g = new T.Game({ board: pr.board, queue: ['T'], sonicDrop: !!sonic }), path = pr.path.slice(), last = null;
+      if (finish === 'rotateAfterSpace') { last = path.pop(); } // 마지막 회전을 Space 뒤로 미룸
+      path.forEach(function (m) {
+        if (m === '↓' && sonic) g.tick({ hardDrop: true });
+        else if (m === '↓') { var n = 0; while (!g.grounded() && n++ < 600) g.tick({ softDrop: true }); } // 레벨 1 소프트 드롭 = 1초 6칸
+        else g.tick(m === '←' ? { left: true } : m === '→' ? { right: true } : m === '↻' ? { cw: true } : { ccw: true });
+      });
+      if (finish === 'wait') { var f = 0; while (g.pieceCount === 0 && f++ < 120) g.tick({}); }
+      else {
+        g.tick({ hardDrop: true });
+        if (last) g.tick(last === '↻' ? { cw: true } : { ccw: true });
+      }
+      var lines = g.action ? g.action.lines.join(' ') : '';
+      return { g: g, ok: g.pieceCount > 0 && g.lastLock.cells.join() === pr.cells.join() && lines.indexOf(pr.name) >= 0 };
+    }
+
+    test('키 입력: ↓로 바닥까지 → 회전 → Space = T-스핀 (예제 64개)', function () {
+      var bad = [];
+      T.EXAMPLES.forEach(function (d, i) { if (!playKeys(S.fromData(d), 'space').ok) bad.push(i + 1); });
+      return bad.length ? '실패 번호: ' + bad.join(',') : true;
+    });
+
+    test('키 입력: 회전 후 Space 없이 0.5초 기다려 자동 고정 = T-스핀 (예제 64개)', function () {
+      var bad = [];
+      T.EXAMPLES.forEach(function (d, i) { if (!playKeys(S.fromData(d), 'wait').ok) bad.push(i + 1); });
+      return bad.length ? '실패 번호: ' + bad.join(',') : true;
+    });
+
+    test('키 입력: Space는 즉시 고정 → 그 뒤 회전은 다음 블록에 적용 (예제 64개 모두 실패)', function () {
+      var bad = [];
+      T.EXAMPLES.forEach(function (d, i) {
+        var r = playKeys(S.fromData(d), 'rotateAfterSpace');
+        if (r.ok || r.g.pieceCount !== 1) bad.push(i + 1);
+      });
+      return bad.length ? '예상과 다른 번호: ' + bad.join(',') : true;
+    });
+
+    test('연습 모드(소닉 드롭): Space로 바닥까지 → 회전 → Space = T-스핀 (예제 64개)', function () {
+      var bad = [];
+      T.EXAMPLES.forEach(function (d, i) { if (!playKeys(S.fromData(d), 'space', true).ok) bad.push(i + 1); });
+      return bad.length ? '실패 번호: ' + bad.join(',') : true;
+    });
+
+    test('연습 모드(소닉 드롭): Space로 바닥까지 → 회전 → 0.5초 대기 = T-스핀 (예제 64개)', function () {
+      var bad = [];
+      T.EXAMPLES.forEach(function (d, i) { if (!playKeys(S.fromData(d), 'wait', true).ok) bad.push(i + 1); });
+      return bad.length ? '실패 번호: ' + bad.join(',') : true;
+    });
+
+    test('연습 모드(소닉 드롭): 공중에서 Space는 고정 안 함, 바닥에서 Space는 고정', function () {
+      var g = new T.Game({ queue: ['T'], sonicDrop: true });
+      g.tick({ hardDrop: true });
+      if (g.pieceCount !== 0) return '공중 Space에 고정됨';
+      if (!g.grounded()) return '바닥까지 안 내려감';
+      g.tick({ hardDrop: true });
+      return eq(g.pieceCount, 1, '바닥 Space 후 고정 수');
+    });
+
+    test('소닉 드롭 OFF(설정): 공중에서 Space = 바로 고정', function () {
+      var g = new T.Game({ queue: ['T'], sonicDrop: false });
+      g.tick({ hardDrop: true });
+      return eq(g.pieceCount, 1, '공중 Space 후 고정 수');
+    });
+
+    test('설정 저장: 기본값 ON, 저장한 값 다시 읽힘, 이상한 값은 무시', function () {
+      var St = T.Storage, before = localStorage.getItem(St.KEY), msg = true;
+      try {
+        localStorage.removeItem(St.KEY);
+        if (St.loadSettings().sonicDrop !== true) msg = '기본값이 ON이 아님';
+        else {
+          St.saveSettings({ sonicDrop: false });
+          if (St.loadSettings().sonicDrop !== false) msg = '저장한 OFF가 안 읽힘';
+          else {
+            localStorage.setItem(St.KEY, '{"sonicDrop":"yes"}');
+            if (St.loadSettings().sonicDrop !== true) msg = '이상한 값을 그대로 씀';
+          }
+        }
+      } finally { // 검사 전 저장값으로 되돌림
+        if (before === null) localStorage.removeItem(St.KEY); else localStorage.setItem(St.KEY, before);
+      }
+      return msg;
+    });
+
+    test('60초 모드: 3600프레임(60초) 진행 후 끝, 시간 표시는 딱 60초', function () {
+      var g = new T.Game({ seed: 3, timeLimit: 3600, fixedLevel: 1 });
+      for (var i = 0; i < 3600; i++) { g.tick(null); if (g.over) return (i + 1) + '프레임에 먼저 끝남'; }
+      g.tick(null);
+      return g.over && g.timeUp && g.frame === 3600 ? true : '끝남 ' + g.over + ', 시간 초과 ' + g.timeUp + ', 프레임 ' + g.frame;
+    });
+
+    test('60초 모드: 10줄을 넘겨도 레벨(속도) 고정', function () {
+      var g = new T.Game({ queue: ['I'], fixedLevel: 1 }), W = 10, H = g.board.length / W;
+      for (var x = 0; x < W; x++) if (x < 3 || x > 6) g.board[(H - 1) * W + x] = 1; // 맨 아래 줄: I 자리(3~6)만 비움
+      g.lines = 9;
+      g.tick({ hardDrop: true });
+      return g.lines === 10 && g.level === 1 ? true : '줄 ' + g.lines + ', 레벨 ' + g.level;
+    });
+
+    test('저장: 닉네임(빈칸 = PLAYER, 12자 제한)·모드별 최고 점수', function () {
+      var St = T.Storage, keys = [St.KEY_NICK, St.KEY_HIGH], before = keys.map(function (k) { return localStorage.getItem(k); });
+      var msg = true;
+      try {
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+        if (St.getNickname() !== 'PLAYER') msg = '기본 닉네임';
+        else if (St.setNickname('  ABCDEFGHIJKLMNOP ') !== 'ABCDEFGHIJKL') msg = '12자 제한';
+        else if (St.getHigh('sec60') !== 0) msg = '처음 최고 점수';
+        else if (!St.submitScore('sec60', 500) || St.getHigh('sec60') !== 500) msg = '첫 기록 저장';
+        else if (St.submitScore('sec60', 300) || St.getHigh('sec60') !== 500) msg = '낮은 점수로 덮어씀';
+        else if (St.getHigh('tetris') !== 0) msg = '모드끼리 섞임';
+      } finally {
+        keys.forEach(function (k, i) { if (before[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, before[i]); });
+      }
+      return msg;
+    });
+
+    test('랜덤 실전: 새 문제 5개 생성·검증', function () {
+      var rand = S.rng(7), t0 = performance.now();
+      for (var i = 0; i < 5; i++) {
+        var pr = S.generate(rand, null, 20000);
+        if (!pr) return (i + 1) + '번째 생성 실패';
+        if (!playPath(pr).ok) return (i + 1) + '번째 정답 재생 실패';
+      }
+      perf += ' · 랜덤 문제 1개 생성 평균 ' + ((performance.now() - t0) / 5).toFixed(0) + 'ms';
+      return true;
+    });
+
+    // ---- 결과 표시 ----
+    var pass = results.filter(function (r) { return r.ok; }).length;
+    document.getElementById('summary').innerHTML =
+      '<span class="' + (pass === results.length ? 'pass' : 'fail') + '">통과 ' + pass + ' / ' + results.length + '</span>' +
+      '<div style="font-size:14px;font-weight:normal;margin-top:6px">' + perf + '</div>';
+    document.getElementById('list').innerHTML = results.map(function (r) {
+      return '<li class="' + (r.ok ? 'pass' : 'fail') + '">' + (r.ok ? '통과' : '실패') + ' — ' + r.name +
+        (r.msg ? ' <small>(' + r.msg + ')</small>' : '') + '</li>';
+    }).join('');
+    window.testResults = { pass: pass, total: results.length, perf: perf };
+  })();
+  </script>
+</body>
+</html>

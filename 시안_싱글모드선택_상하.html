@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안: 싱글 모드 선택 (상하)</title>
+<!-- 싱글 모드 선택 화면 시안, 위아래 이동 방식 (그림 확인용, 동작 없음) -->
+<link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+<link rel="stylesheet" href="game/css/layout.css">
+<style>
+  body { justify-content: center; min-height: 100vh; }
+  .ng-strip { position: fixed; top: 0; left: 0; }
+  .path { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%);
+    font: 500 12px/16px var(--font-mono); color: var(--ink-faint); letter-spacing: .06em; }
+  .path b { color: var(--neon-cyan); font-weight: 500; }
+  .head { width: 754px; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+  .head h1 { margin: 0; font: 700 40px/1 var(--font-display); letter-spacing: .12em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .head p { margin: var(--space-2) 0 0; font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+
+  /* 모드 줄 3개를 위아래로 쌓음: 번호 | 이름·설명 | 기록 | 시작 */
+  .modes { width: 754px; display: flex; flex-direction: column; gap: var(--space-4); }
+  .row { --cut: var(--cut-md); display: grid; grid-template-columns: 40px 1fr 150px 120px; align-items: center;
+    column-gap: var(--space-6); padding: var(--space-4) var(--space-6); cursor: pointer; }
+  .row.on { --edge: var(--neon-pink); }
+  .row .no { font: 500 14px/16px var(--font-mono); color: var(--ink-faint); }
+  .row.on .no { color: var(--neon-pink); }
+  .row h2 { margin: 0 0 var(--space-1); font: 700 20px/24px var(--font-display); letter-spacing: .08em; }
+  .row.on h2 { color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .row .desc { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); }
+  .row .rule { margin-top: var(--space-1); font: 500 12px/16px var(--font-mono); color: var(--ink-faint); }
+  .row .best { padding-left: var(--space-4); border-left: var(--border-thin) solid var(--line); }
+  .row .best .stat-value { font-size: 22px; }
+  .row .ng-btn { width: 100%; }
+</style>
+</head>
+<body>
+  <div class="ng-strip"></div>
+  <div class="path">경로: HOME › <b>SINGLE</b> (2뎁스)</div>
+
+  <div class="head">
+    <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+    <button class="ng-btn ng-cut ng-btn--ghost">Back<kbd>ESC</kbd></button>
+  </div>
+
+  <main class="modes">
+    <section class="row ng-cut on">
+      <div class="no">01</div>
+      <div>
+        <h2>ENDLESS</h2>
+        <p class="desc">게임 오버까지 끝없이 쌓기. 10줄마다 빨라진다.</p>
+        <div class="rule">시간 제한 없음 · 레벨 상승</div>
+      </div>
+      <div class="best"><div class="stat-label">HIGH SCORE</div><div class="stat-value accent">128,400</div></div>
+      <button class="ng-btn ng-cut ng-btn--primary">Start<kbd>ENTER</kbd></button>
+    </section>
+
+    <section class="row ng-cut">
+      <div class="no">02</div>
+      <div>
+        <h2>60 SECONDS</h2>
+        <p class="desc">60초 동안 최대한 높은 점수 도전.</p>
+        <div class="rule">60초 · 속도 고정</div>
+      </div>
+      <div class="best"><div class="stat-label">HIGH SCORE</div><div class="stat-value">23,150</div></div>
+      <button class="ng-btn ng-cut ng-btn--secondary">Start</button>
+    </section>
+
+    <section class="row ng-cut">
+      <div class="no">03</div>
+      <div>
+        <h2>T-SPIN PRACTICE</h2>
+        <p class="desc">쌓인 판에 T블록을 돌려 넣는 연습.</p>
+        <div class="rule">스테이지 7개 · 소닉 드롭</div>
+      </div>
+      <div class="best"><div class="stat-label">CLEARED</div><div class="stat-value">3 / 7</div></div>
+      <button class="ng-btn ng-cut ng-btn--secondary">Start</button>
+    </section>
+  </main>
+
+  <div class="help">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로 · 점수는 예시 값</div>
+</body>
+</html>

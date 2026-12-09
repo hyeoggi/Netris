@@ -1,0 +1,6 @@
+/* NEON GRAY 테마: 화면(HTML)은 이 파일 하나만 연결한다.
+   - tokens.css     색·글꼴·두께·간격 값 (값은 여기서만 바꿈)
+   - components.css 버튼·패널·팝업 등 재사용 부품
+   전체 모습은 game/design-viewer.html 에서 확인 */
+@import url('tokens.css');
+@import url('components.css');

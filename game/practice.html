@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>T-SPIN PRACTICE</title>
+  <!-- T-스핀 연습 모드. 화면 배치·테마는 일반 게임(index.html)과 같음 -->
+  <link rel="stylesheet" href="themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <style>
+    /* 연습 모드 전용 (결과 문구 색, 스테이지 목록) */
+    .countdown.fail span { color: var(--alert-red); text-shadow: none; }
+    .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); margin-top: var(--space-4, 16px); }
+    .stage-list .ng-btn { flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; }
+    .stage-list small { font-family: var(--font-body, inherit); font-size: 12px; color: var(--ink-muted); letter-spacing: 0; text-transform: none; }
+  </style>
+</head>
+<body>
+  <div class="ng-strip"></div>
+
+  <!-- 모바일 기기: 실행 막음 -->
+  <div id="mobile-block" class="block-msg" hidden>
+    <h1>PC ONLY</h1>
+    <p>이 게임은 키보드로 조작한다.<br>PC 웹 브라우저로 접속해 주세요.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="top-bar">
+      <div class="title"><b>T-SPIN</b> PRACTICE</div>
+      <button id="pause-btn" class="btn">PAUSE<kbd>ESC</kbd></button>
+    </div>
+
+    <main class="game">
+      <section class="panel left-top">
+        <div class="panel-head">ACTION</div>
+        <div class="panel-body"><div id="action" class="action"></div></div>
+      </section>
+      <section class="panel left-bot">
+        <div class="panel-head">STATUS</div>
+        <div class="panel-body stats">
+          <div><div class="stat-label">STAGE</div><div id="stage" class="stat-value">—</div></div>
+          <div><div class="stat-label">PROBLEM</div><div id="problem" class="stat-value accent">—</div></div>
+          <div><div class="stat-label">TIME</div><div id="time" class="stat-value">00:00.00</div></div>
+          <div><div class="stat-label">MY SCORE</div><div id="score" class="stat-value">0</div></div>
+          <div><div class="stat-label">LEVEL</div><div id="level" class="stat-value">1</div></div>
+          <div><div class="stat-label">LINE</div><div id="lines" class="stat-value">0</div></div>
+          <div hidden><div id="high"></div></div>
+        </div>
+      </section>
+
+      <div class="board-wrap">
+        <canvas id="board"></canvas>
+        <!-- SUCCESS! / FAIL! 표시 (카운트다운 칸 재사용) -->
+        <div id="countdown" class="countdown" hidden><span id="countdown-text"></span></div>
+      </div>
+
+      <section class="panel right-top">
+        <div class="panel-head">HOLD</div>
+        <div class="panel-body"><canvas id="hold"></canvas></div>
+      </section>
+      <section class="panel right-bot">
+        <div class="panel-head">NEXT</div>
+        <div class="panel-body"><canvas id="next"></canvas></div>
+      </section>
+    </main>
+
+    <!-- 스테이지 고르기 -->
+    <div id="dialog-stage" class="dialog-backdrop" hidden>
+      <div class="ng-dialog ng-dialog--info ng-cut" role="dialog" aria-labelledby="stage-title">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 id="stage-title" class="ng-dialog__title">Stages</h3>
+          <p class="ng-dialog__text">반투명 T 자리에 T블록을 돌려 넣으세요. 숫자 키 1~7로도 고를 수 있습니다.</p>
+          <div id="stage-list" class="stage-list"></div>
+        </div>
+        <div class="ng-dialog__actions">
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="home">Home</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 일시정지 -->
+    <div id="dialog-pause" class="dialog-backdrop" hidden>
+      <div class="ng-dialog ng-dialog--info ng-cut" role="dialog" aria-labelledby="pause-title">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 id="pause-title" class="ng-dialog__title">Paused</h3>
+          <p class="ng-dialog__text">연습이 일시정지됐습니다. Esc를 누르면 이어서 합니다.</p>
+        </div>
+        <div class="ng-dialog__actions">
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="home">Home</button>
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="settings">Settings</button>
+          <button class="ng-btn ng-cut ng-btn--secondary" data-act="stages">Stages</button>
+          <button class="ng-btn ng-cut ng-btn--primary" data-act="resume">Resume<kbd>ESC</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 스테이지 예제를 한 번씩 다 풀었을 때 -->
+    <div id="dialog-over" class="dialog-backdrop" hidden>
+      <div class="ng-dialog ng-dialog--info ng-cut" role="dialog" aria-labelledby="over-title">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 id="over-title" class="ng-dialog__title">Round clear</h3>
+          <p id="over-text" class="ng-dialog__text">모든 예제를 풀었습니다. 계속하면 같은 예제가 무작위 순서로 나옵니다.</p>
+          <div class="dialog-score"><span>SCORE</span><b id="over-score">0</b></div>
+        </div>
+        <div class="ng-dialog__actions">
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="home">Home</button>
+          <button class="ng-btn ng-cut ng-btn--secondary" data-act="stages">Stages</button>
+          <button class="ng-btn ng-cut ng-btn--primary" data-act="continue">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help">← → 이동 · ↓ 소프트 · <span data-help="space">SPACE 바닥까지(한 번 더 = 고정)</span> · ↑/X 시계 · Z 반시계 · ESC 일시정지 · R 이 문제 다시</div>
+  </div>
+
+  <div id="dev" hidden></div>
+
+  <script src="js/device.js"></script>
+  <script src="js/engine/pieces.js"></script>
+  <script src="js/engine/randomizer.js"></script>
+  <script src="js/engine/rules.js"></script>
+  <script src="js/engine/game.js"></script>
+  <script src="themes/neon-gray/theme.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/input/keyboard.js"></script>
+  <script src="js/render/renderer.js"></script>
+  <script src="js/render/ui.js"></script>
+  <script src="js/practice/solver.js"></script>
+  <script src="js/practice/examples.js"></script>
+  <script src="js/practice/practice.js"></script>
+</body>
+</html>

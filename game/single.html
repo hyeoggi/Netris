@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SINGLE · Netris</title>
+  <!-- 싱글 모드 선택 (HOME › SINGLE, 2뎁스) -->
+  <link rel="stylesheet" href="themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body class="menu-page">
+  <div class="ng-strip"></div>
+
+  <div id="mobile-block" class="block-msg" hidden>
+    <h1>PC ONLY</h1>
+    <p>이 게임은 키보드로 조작한다.<br>PC 웹 브라우저로 접속해 주세요.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="page-head">
+      <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+      <button class="ng-btn ng-cut ng-btn--ghost" id="back">Back<kbd>ESC</kbd></button>
+    </div>
+
+    <main class="split single">
+      <section class="panel">
+        <div class="panel-head">LEADERBOARD · 60 SEC</div>
+        <div class="panel-body">
+          <ol class="board-list">
+            <li class="me"><span class="r">—</span><span class="n" id="lb-name">PLAYER</span><span class="s" id="lb-score">—</span></li>
+          </ol>
+          <div class="note">지금은 이 브라우저의 내 기록만 보입니다.<br>다른 사람과의 순위는 서버 연결 후 공개됩니다.</div>
+        </div>
+      </section>
+
+      <nav class="menu" id="menu">
+        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="play.html?mode=tetris">Tetris
+          <small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small>
+          <span class="best"><span>HIGH SCORE</span><b id="high-tetris">—</b></span></button>
+        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="play.html?mode=60s">60 Sec
+          <small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small>
+          <span class="best"><span>HIGH SCORE</span><b id="high-sec60">—</b></span></button>
+        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="practice.html">T-Spin Practice
+          <small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small>
+          <span class="best"><span>HIGH SCORE</span><b id="high-practice">—</b></span></button>
+      </nav>
+    </main>
+
+    <div class="help">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로</div>
+  </div>
+
+  <script src="js/device.js"></script>
+  <script src="themes/neon-gray/theme.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/menu.js"></script>
+  <script>
+    // 싱글 선택: 최고 점수 표시, 버튼 → 각 모드, Esc·BACK → 홈
+    (function (T) {
+      'use strict';
+      if (T.Device.isMobile()) { document.getElementById('mobile-block').hidden = false; return; }
+      document.getElementById('app').hidden = false;
+      var S = T.Storage;
+      function fmt(n) { return n ? n.toLocaleString('en-US') : '—'; }
+      ['tetris', 'sec60', 'practice'].forEach(function (m) { document.getElementById('high-' + m).textContent = fmt(S.getHigh(m)); });
+      document.getElementById('lb-name').textContent = S.getNickname();
+      document.getElementById('lb-score').textContent = fmt(S.getHigh('sec60'));
+      var menu = document.getElementById('menu'), picking = false;
+      function home() { if (!picking) location.href = 'index.html'; }
+      document.getElementById('back').addEventListener('click', home);
+      // 모드 선택: 카드가 보라색으로 0.5초간 5번 깜박인 뒤 이동 (깜박이는 동안 다른 입력은 막음)
+      // 이동 대기 시간(500)은 components.css 의 깜박임 100ms × 5번과 같게 유지
+      menu.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-go]');
+        if (!b || picking) return;
+        picking = true;
+        b.classList.add('is-selected');
+        menu.inert = true;
+        setTimeout(function () { location.href = b.dataset.go; }, 500);
+      });
+      T.Menu.init({ root: menu, esc: true, back: home, hoverFocus: true });
+    })(Tetris);
+  </script>
+</body>
+</html>

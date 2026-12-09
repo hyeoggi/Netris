@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>시안 · 홈 화면 호버</title>
+  <!-- 시안 전용 페이지: 게임 파일은 바꾸지 않고, 실제 CSS(theme.css, menu.css)를 불러와 추천 호버 디자인만 덧씌워 보여줌 -->
+  <link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="game/css/menu.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 34px 40px 44px; background: var(--void); color: var(--ink); font-family: var(--font-sans); }
+    h1 { margin: 0 0 4px; font: 700 24px/1.2 var(--font-display); letter-spacing: .1em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+    .lead { margin: 0 0 22px; font-size: 14px; color: var(--ink-muted); }
+    .lead b { color: var(--ink); }
+
+    /* ===== 확장 네온 팔레트 줄 ===== */
+    .pal { display: grid; grid-template-columns: repeat(14, 1fr); gap: 8px; margin-bottom: 8px; }
+    .pal div { font: 500 10px/1.35 var(--font-mono); color: var(--ink-muted); text-align: center; }
+    .pal i { display: block; height: 34px; margin-bottom: 5px; border: 1px solid rgba(255,255,255,.25); }
+    .pal b { display: block; color: var(--ink); font-weight: 500; }
+    .pal .new i { box-shadow: 0 0 0 2px var(--void), 0 0 0 3px var(--neon-cyan); }
+    .pal-note { font-size: 12px; color: var(--ink-faint); margin: 0 0 30px; }
+
+    /* ===== 메뉴 색 ===== */
+    .pal-pink  { --c: var(--piece-l); }
+    .pal-azure { --c: var(--neon-azure); --em: 82%; --tm: 100%; }   /* MULTI: 기본 상태에서 더 밝게 */
+    .pal-green { --c: var(--neon-green); }
+
+    /* ===== 버튼: 기본 / 호버 ===== */
+    .nb { --em: 62%; --tm: 88%; }
+    .pal-azure.nb, .pal-azure .nb { --em: 82%; --tm: 100%; }
+    .nb { --edge: color-mix(in srgb, var(--c) var(--em), #000); --fill: color-mix(in srgb, var(--c) 7%, #000); color: color-mix(in srgb, var(--c) var(--tm), #000); }
+    .nb.is-fill { --edge: var(--c); --fill: var(--c); color: var(--on-accent); }
+    .nb.is-hover { --edge: var(--c); --fill: color-mix(in srgb, var(--c) 15%, #000); color: color-mix(in srgb, var(--c) 70%, #fff); text-shadow: 0 0 10px var(--c); }
+    .nb.is-hover::after { opacity: 1; border: 6px solid var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 16px var(--c); }
+    .g.hov { filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+
+    /* 홈 메뉴: 버튼을 .g 로 감싸서 레이아웃을 다시 지정 */
+    .menu .g { flex: 1 0 auto; display: flex; }
+    .menu .g > .ng-btn { flex: 1; width: 100%; justify-content: space-between; min-height: 48px; }
+    .menu .g > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+    .menu .g > .ng-btn.is-hover small { opacity: .95; }
+
+    /* ===== 화면 3장 ===== */
+    .screens { display: grid; grid-template-columns: repeat(3, 600px); gap: 28px; }
+    .shot { border: var(--border-thin) solid var(--line); padding: 26px 20px 20px; display: flex; flex-direction: column; align-items: center; background: var(--void); }
+    .tag { align-self: stretch; margin: -8px 0 16px; font: 700 12px/1 var(--font-display); letter-spacing: .14em; color: var(--ink); }
+    .tag small { margin-left: 8px; font: 400 12px/1 var(--font-sans); letter-spacing: 0; color: var(--ink-faint); }
+    .shot .logo { font-size: 56px; }
+    .shot .split.home { grid-template-columns: 230px 306px; }
+  </style>
+</head>
+<body>
+  <h1>HOME · HOVER</h1>
+  <p class="lead">홈 화면에서 마우스를 올리거나 방향키로 이동했을 때의 모습. 호버한 메뉴만 <b>자기 색의 6px 테두리 + 번짐</b>으로 켜집니다.</p>
+
+  <!-- 확장된 네온 팔레트: 14색 -->
+  <div class="pal">
+    <div><i style="background:var(--neon-orange)" class="n"></i><b>orange</b>#ff7a1a</div>
+    <div><i style="background:var(--signal-amber)"></i><b>amber</b>#ffcc00</div>
+    <div><i style="background:var(--neon-lime)"></i><b>lime</b>#c6ff1f</div>
+    <div><i style="background:var(--neon-green)"></i><b>green</b>#39ff88</div>
+    <div><i style="background:var(--neon-mint)"></i><b>mint</b>#2bffc6</div>
+    <div><i style="background:var(--neon-cyan)"></i><b>cyan</b>#00f0ff</div>
+    <div><i style="background:var(--neon-azure)"></i><b>azure</b>#65b5ff</div>
+    <div><i style="background:var(--neon-blue)"></i><b>blue</b>#2f7bff</div>
+    <div><i style="background:var(--neon-indigo)"></i><b>indigo</b>#6a5cff</div>
+    <div><i style="background:var(--neon-violet)"></i><b>violet</b>#b84dff</div>
+    <div><i style="background:var(--neon-magenta)"></i><b>magenta</b>#ff2fe0</div>
+    <div><i style="background:var(--neon-pink)"></i><b>pink</b>#ff0a8a</div>
+    <div><i style="background:var(--neon-rose)"></i><b>rose</b>#ff6fa8</div>
+    <div><i style="background:var(--alert-red)"></i><b>red</b>#ff3b30</div>
+  </div>
+  <p class="pal-note">네온 팔레트 7색 → 14색. 새로 추가: orange · lime · mint · azure · indigo · magenta · rose. 보라는 선택 깜박임 전용, 빨강은 오류 전용이라 메뉴 색에서는 제외.</p>
+
+  <div class="screens">
+    <!-- 1. SINGLE 호버 -->
+    <div class="shot">
+      <div class="tag">SINGLE 호버<small>L 핑크</small></div>
+      <div class="logo"><b>NE</b>TRIS</div><div class="sub">SELECT MODE</div>
+      <main class="split home">
+        <div class="side">
+          <section class="panel"><div class="panel-head">PLAYER</div><div class="panel-body"><label class="stat-label">NICKNAME</label><input class="field" value="sang" readonly><div class="hint">이 브라우저에만 저장됩니다.</div></div></section>
+          <section class="panel"><div class="panel-head">HIGH SCORE</div><div class="panel-body"><div class="score-row"><div class="stat-label">TETRIS</div><div class="stat-value accent">70,341</div></div><div class="score-row"><div class="stat-label">60 SEC</div><div class="stat-value">3,012</div></div></div></section>
+        </div>
+        <nav class="menu">
+          <div class="g hov pal-pink"><button class="ng-btn ng-cut nb is-hover">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></div>
+          <div class="g pal-azure"><button class="ng-btn ng-cut nb">Multi <small>준비 중 · 서버 연결 후</small></button></div>
+          <div class="g pal-green"><button class="ng-btn ng-cut nb">Settings <small>키·소리·소닉 드롭</small></button></div>
+        </nav>
+      </main>
+      <div class="help">↑ ↓ 메뉴 이동 · ENTER 선택</div>
+    </div>
+
+    <!-- 2. MULTI 호버 -->
+    <div class="shot">
+      <div class="tag">MULTI 호버<small>하늘 파랑 · 활성화된 뒤의 모습</small></div>
+      <div class="logo"><b>NE</b>TRIS</div><div class="sub">SELECT MODE</div>
+      <main class="split home">
+        <div class="side">
+          <section class="panel"><div class="panel-head">PLAYER</div><div class="panel-body"><label class="stat-label">NICKNAME</label><input class="field" value="sang" readonly><div class="hint">이 브라우저에만 저장됩니다.</div></div></section>
+          <section class="panel"><div class="panel-head">HIGH SCORE</div><div class="panel-body"><div class="score-row"><div class="stat-label">TETRIS</div><div class="stat-value accent">70,341</div></div><div class="score-row"><div class="stat-label">60 SEC</div><div class="stat-value">3,012</div></div></div></section>
+        </div>
+        <nav class="menu">
+          <div class="g pal-pink"><button class="ng-btn ng-cut nb is-fill">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></div>
+          <div class="g hov pal-azure"><button class="ng-btn ng-cut nb is-hover">Multi <small>준비 중 · 서버 연결 후</small></button></div>
+          <div class="g pal-green"><button class="ng-btn ng-cut nb">Settings <small>키·소리·소닉 드롭</small></button></div>
+        </nav>
+      </main>
+      <div class="help">↑ ↓ 메뉴 이동 · ENTER 선택</div>
+    </div>
+
+    <!-- 3. SETTINGS 호버 -->
+    <div class="shot">
+      <div class="tag">SETTINGS 호버<small>S 초록</small></div>
+      <div class="logo"><b>NE</b>TRIS</div><div class="sub">SELECT MODE</div>
+      <main class="split home">
+        <div class="side">
+          <section class="panel"><div class="panel-head">PLAYER</div><div class="panel-body"><label class="stat-label">NICKNAME</label><input class="field" value="sang" readonly><div class="hint">이 브라우저에만 저장됩니다.</div></div></section>
+          <section class="panel"><div class="panel-head">HIGH SCORE</div><div class="panel-body"><div class="score-row"><div class="stat-label">TETRIS</div><div class="stat-value accent">70,341</div></div><div class="score-row"><div class="stat-label">60 SEC</div><div class="stat-value">3,012</div></div></div></section>
+        </div>
+        <nav class="menu">
+          <div class="g pal-pink"><button class="ng-btn ng-cut nb is-fill">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></div>
+          <div class="g pal-azure"><button class="ng-btn ng-cut nb">Multi <small>준비 중 · 서버 연결 후</small></button></div>
+          <div class="g hov pal-green"><button class="ng-btn ng-cut nb is-hover">Settings <small>키·소리·소닉 드롭</small></button></div>
+        </nav>
+      </main>
+      <div class="help">↑ ↓ 메뉴 이동 · ENTER 선택</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시안: 멀티 (로비·대기실·대전·결과)</title>
+<!-- 멀티 화면 시안 (그림 확인용, 동작 없음). 주소 끝 #lobby / #room / #battle / #result 로 화면 고르기.
+     이름·점수·방은 모두 예시 값 -->
+<link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+<link rel="stylesheet" href="game/css/layout.css">
+<style>
+  body { justify-content: center; min-height: 100vh; }
+  .ng-strip { position: fixed; top: 0; left: 0; }
+  .path { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%);
+    font: 500 12px/16px var(--font-mono); color: var(--ink-faint); letter-spacing: .06em; white-space: nowrap; }
+  .path b { color: var(--neon-cyan); font-weight: 500; }
+  .screen { display: none; flex-direction: column; align-items: center; }
+  .screen.on { display: flex; }
+  .head { width: 754px; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+  .head h1 { margin: 0; font: 700 40px/1 var(--font-display); letter-spacing: .12em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .head p { margin: var(--space-2) 0 0; font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+  .who { font: 500 13px/16px var(--font-mono); color: var(--ink-muted); text-align: right; }
+  .who b { color: var(--neon-cyan); font-weight: 500; }
+
+  /* 홈과 같은 배치: 왼쪽 정보 | 오른쪽 메뉴(위아래) */
+  .wrap { width: 754px; display: grid; grid-template-columns: 1fr 290px; column-gap: var(--space-6); align-items: stretch; }
+  .menu { display: flex; flex-direction: column; gap: var(--space-3); }
+  .menu > .ng-btn { flex: 1; width: 100%; justify-content: space-between; min-height: 52px; }
+  .code-box .field { flex: 1; min-width: 0; }
+  .menu > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+  .field { display: block; width: 100%; padding: 10px 12px; background: var(--surface-100);
+    border: var(--border-thin) solid var(--neon-cyan); color: var(--ink); font: 500 16px/20px var(--font-mono); letter-spacing: .3em; }
+  .code-box { display: flex; gap: var(--space-2); }
+  .code-box .ng-btn { flex: 0 0 auto; min-height: 44px; }
+
+  /* 방 목록 */
+  .rooms { list-style: none; margin: 0; padding: 0; }
+  .rooms li { display: grid; grid-template-columns: 1fr 56px 84px; align-items: center; padding: 10px var(--space-2);
+    border-bottom: 1px solid var(--line); font: 500 14px/18px var(--font-mono); }
+  .rooms li.sel { background: var(--neon-cyan-dim); outline: 2px solid var(--neon-cyan); outline-offset: -2px; }
+  .rooms .t small { display: block; font: 400 12px/16px var(--font-sans); color: var(--ink-faint); }
+  .rooms .n { color: var(--ink-muted); text-align: center; }
+  .rooms .s { font: 600 11px/14px var(--font-display); letter-spacing: .12em; text-align: right; }
+  .rooms .wait { color: var(--neon-cyan); } .rooms .play { color: var(--ink-faint); }
+  .rooms-head { display: grid; grid-template-columns: 1fr 56px 84px; padding: 0 var(--space-2) var(--space-2);
+    font: 600 11px/14px var(--font-display); letter-spacing: .14em; color: var(--ink-faint); border-bottom: var(--border-thin) solid var(--line); }
+  .rooms-head span:nth-child(2) { text-align: center; } .rooms-head span:nth-child(3) { text-align: right; }
+
+  /* 대기실 플레이어 칸 */
+  .slots { display: flex; flex-direction: column; gap: var(--space-4); }
+  .slot { --cut: var(--cut-md); display: grid; grid-template-columns: 48px 1fr auto; align-items: center; padding: var(--space-4) var(--space-6); min-height: 92px; }
+  .slot .no { font: 500 14px/16px var(--font-mono); color: var(--ink-faint); }
+  .slot .nm { font: 700 20px/24px var(--font-display); letter-spacing: .08em; }
+  .slot .nm small { display: block; font: 400 12px/18px var(--font-sans); letter-spacing: 0; color: var(--ink-faint); }
+  .slot .st { font: 600 12px/16px var(--font-display); letter-spacing: .14em; }
+  .slot.me { --edge: var(--neon-pink); } .slot.me .st { color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .slot.empty { --edge: var(--line); } .slot.empty .nm { color: var(--ink-faint); }
+  .rule { font: 400 13px/22px var(--font-sans); color: var(--ink-muted); margin: 0; padding-left: 18px; }
+  /* 대기실 머리: 제목+코드 복사 버튼 | 규칙 | 방 이름+나가기 */
+  .room-head { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-8); align-items: end; }
+  .code-btn { margin-top: var(--space-3); min-height: 32px; padding: 6px 14px; letter-spacing: .3em; }
+  .room-head .rule { padding-left: var(--space-6); border-left: var(--border-thin) solid var(--line); align-self: center; }
+  /* 3명 이상: 2줄 칸으로 촘촘하게 (8명 = 2 × 4) */
+  .slots.many { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .slots.many .slot { min-height: 0; height: 60px; padding: 0 var(--space-4); grid-template-columns: 32px 1fr; }
+  .slots.many .st { display: none; } /* 작은 칸은 상태를 이름 아래 줄에 */
+  .slots.many .ok small { color: var(--neon-cyan); }
+  .slots.many .nm { font-size: 14px; line-height: 18px; }
+  .slots.many .nm small { font-size: 11px; line-height: 14px; }
+  .slots.many .st { font-size: 10px; }
+
+  /* 대전 */
+  .battle { display: grid; grid-template-columns: 150px 20px auto 150px 180px; column-gap: var(--space-4); align-items: start; }
+  .battle .panel-body { padding: var(--space-3); }
+  .mini canvas, .battle canvas { display: block; margin: 0 auto; }
+  .gauge { width: 20px; height: 606px; border: var(--border-thin) solid var(--line-strong); position: relative; background: var(--surface-200); }
+  .gauge i { position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: var(--alert-red); box-shadow: 0 0 12px var(--alert-red); }
+  .gauge span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font: 600 10px/12px var(--font-display); color: var(--alert-red); }
+  .col { display: flex; flex-direction: column; gap: var(--space-4); }
+  .opp-name { font: 700 14px/18px var(--font-display); letter-spacing: .1em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); margin-bottom: var(--space-2); }
+  .vs { font: 700 13px/16px var(--font-display); letter-spacing: .2em; color: var(--ink-faint); text-align: center; margin: var(--space-2) 0; }
+  .me-name { font: 700 14px/18px var(--font-display); letter-spacing: .1em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+  .stats-sm { display: flex; flex-direction: column; gap: var(--space-3); }
+  .stats-sm .stat-value { font-size: 18px; line-height: 22px; }
+
+  .result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin: var(--space-2) 0 var(--space-4); }
+  .result-grid .stat-value { font-size: 20px; }
+  .ng-dialog--win { --edge: var(--neon-pink); --tone: var(--neon-pink); }
+</style>
+</head>
+<body>
+  <div class="ng-strip"></div>
+  <div class="path" id="path"></div>
+
+  <!-- 1. 로비 -->
+  <section class="screen" id="lobby" data-path="HOME › <b>MULTI</b> (2뎁스)">
+    <div class="head">
+      <div><h1>MULTI</h1><p>1 VS 1 BATTLE</p></div>
+      <div class="who">PLAYER <b>PLAYER01</b><br><br><button class="ng-btn ng-cut ng-btn--ghost">Back<kbd>ESC</kbd></button></div>
+    </div>
+    <main class="wrap">
+      <section class="panel">
+        <div class="panel-head">ROOMS</div>
+        <div class="panel-body">
+          <div class="rooms-head"><span>ROOM</span><span>PLAYER</span><span>STATUS</span></div>
+          <ul class="rooms">
+            <li class="sel"><span class="t">한 판만 하실 분<small>방장 PLAYER_A</small></span><span class="n">1/2</span><span class="s wait">WAITING</span></li>
+            <li><span class="t">T-스핀 연습 상대 구함<small>방장 PLAYER_B</small></span><span class="n">1/2</span><span class="s wait">WAITING</span></li>
+            <li><span class="t">고수만<small>방장 PLAYER_C</small></span><span class="n">2/2</span><span class="s play">PLAYING</span></li>
+            <li><span class="t">아무나 오세요<small>방장 PLAYER_D</small></span><span class="n">2/2</span><span class="s play">PLAYING</span></li>
+          </ul>
+        </div>
+      </section>
+      <nav class="menu">
+        <button class="ng-btn ng-cut ng-btn--ghost" disabled>Quick Match <small>준비 중</small></button>
+        <button class="ng-btn ng-cut ng-btn--primary">Join Room <small>고른 방 입장</small></button>
+        <button class="ng-btn ng-cut ng-btn--secondary">Create Room <small>방 만들고 코드 받기</small></button>
+        <section class="panel">
+          <div class="panel-head">JOIN BY CODE</div>
+          <div class="panel-body code-box"><input class="field" value="K7Q2" maxlength="4"><button class="ng-btn ng-cut ng-btn--secondary">Go</button></div>
+        </section>
+      </nav>
+    </main>
+    <div class="help">↑ ↓ 이동 · ENTER 선택 · ESC 홈으로 · 방·이름은 예시 값</div>
+  </section>
+
+  <!-- 2. 대기실 -->
+  <section class="screen" id="room" data-path="HOME › MULTI › <b>ROOM</b> (3뎁스)">
+    <div class="head room-head">
+      <div>
+        <h1>ROOM</h1>
+        <button class="ng-btn ng-cut ng-btn--secondary code-btn">K7Q2<kbd>COPY</kbd></button>
+      </div>
+      <ul class="rule" id="room-rule"></ul>
+      <div class="who">한 판만 하실 분<br><br><button class="ng-btn ng-cut ng-btn--ghost">Leave<kbd>ESC</kbd></button></div>
+    </div>
+    <main class="wrap">
+      <div class="slots" id="slots"></div>
+      <nav class="menu">
+        <button class="ng-btn ng-cut ng-btn--primary">Ready <small>준비 완료 / 취소</small></button>
+        <button class="ng-btn ng-cut ng-btn--secondary" disabled>Start <small>모두 READY면 방장이 시작</small></button>
+        <button class="ng-btn ng-cut ng-btn--ghost">Settings <small>키·소리</small></button>
+      </nav>
+    </main>
+    <div class="help">↑ ↓ 이동 · ENTER 선택 · ESC 방 나가기 · 이름은 예시 값</div>
+  </section>
+
+  <!-- 3. 대전 (4. 결과 팝업은 이 위에 뜸) -->
+  <section class="screen" id="battle" data-path="HOME › MULTI › ROOM › <b>BATTLE</b> (4뎁스)">
+    <div class="top-bar" style="width:auto;align-self:stretch"><div class="title"><b>NE</b>TRIS · 1 VS 1</div><button class="btn">MENU<kbd>ESC</kbd></button></div>
+    <main class="battle">
+      <div class="col">
+        <section class="panel"><div class="panel-head">HOLD</div><div class="panel-body"><canvas id="c-hold" width="96" height="64"></canvas></div></section>
+        <section class="panel"><div class="panel-head">STATUS</div><div class="panel-body stats-sm">
+          <div class="me-name">PLAYER01</div>
+          <div><div class="stat-label">TIME</div><div class="stat-value">01:24.36</div></div>
+          <div><div class="stat-label">SENT</div><div class="stat-value accent">18</div></div>
+          <div><div class="stat-label">PPS</div><div class="stat-value">1.82</div></div>
+        </div></section>
+      </div>
+      <div class="gauge" title="받을 공격 줄"><span>4</span><i></i></div>
+      <canvas id="c-me" width="300" height="600" style="border:var(--border-strong) solid var(--line-strong);box-shadow:var(--glow-board)"></canvas>
+      <div class="col">
+        <section class="panel"><div class="panel-head">NEXT</div><div class="panel-body"><canvas id="c-next" width="96" height="300"></canvas></div></section>
+      </div>
+      <section class="panel mini">
+        <div class="panel-head">VS · PLAYER_B</div>
+        <div class="panel-body">
+          <canvas id="c-opp" width="160" height="320" style="border:var(--border-thin) solid var(--line-strong)"></canvas>
+          <div class="stats-sm" style="margin-top:var(--space-4)">
+            <div><div class="stat-label">SENT</div><div class="stat-value">11</div></div>
+            <div><div class="stat-label">PPS</div><div class="stat-value">1.47</div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="help">조작은 싱글과 같음 · 왼쪽 빨간 막대 = 곧 올라올 공격 줄 · 상대 보드는 조금 늦게 보일 수 있음</div>
+  </section>
+
+  <div id="dlg-result" class="dialog-backdrop" hidden>
+    <div class="ng-dialog ng-dialog--win ng-cut" role="dialog">
+      <div class="ng-dialog__bar"></div>
+      <div class="ng-dialog__body">
+        <h3 class="ng-dialog__title">You win</h3>
+        <p class="ng-dialog__text">PLAYER_B가 먼저 꼭대기까지 쌓였습니다.</p>
+        <div class="result-grid">
+          <div><div class="stat-label">TIME</div><div class="stat-value">01:52.10</div></div>
+          <div><div class="stat-label">SENT</div><div class="stat-value accent">24</div></div>
+          <div><div class="stat-label">RECEIVED</div><div class="stat-value">13</div></div>
+          <div><div class="stat-label">PPS</div><div class="stat-value">1.79</div></div>
+        </div>
+      </div>
+      <div class="ng-dialog__actions">
+        <button class="ng-btn ng-cut ng-btn--ghost">Home</button>
+        <button class="ng-btn ng-cut ng-btn--ghost">Lobby</button>
+        <button class="ng-btn ng-cut ng-btn--primary">Rematch<kbd>R</kbd></button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // 화면 고르기 (#result = 대전 화면 + 결과 팝업, #room8 = 대기실 8명 방 예시)
+  var id = (location.hash || '#lobby').slice(1);
+  var scr = document.getElementById(id === 'result' ? 'battle' : id === 'room8' ? 'room' : id) || document.getElementById('lobby');
+
+  // 대기실 칸: 2명 방은 큰 칸 2개, 3명 이상 방은 2줄 작은 칸 (빈자리는 EMPTY)
+  var MAX = id === 'room8' ? 8 : 2;
+  var who = id === 'room8'
+    ? [['PLAYER01','나 · 방장','READY'],['PLAYER_B','','READY'],['PLAYER_C','','NOT READY'],['PLAYER_D','','READY'],['PLAYER_E','','NOT READY']]
+    : [['PLAYER01','나 · 방장','READY'],['PLAYER_B','상대','NOT READY']];
+  var html = '';
+  for (var n = 0; n < MAX; n++) {
+    var p = who[n];
+    var sub = MAX > 2 ? p && (p[2] + (p[1] ? ' · ' + p[1] : '')) : p && p[1];
+    html += p ? '<section class="slot ng-cut' + (n === 0 ? ' me' : '') + (p[2] === 'READY' ? ' ok' : '') + '"><span class="no">P' + (n + 1) + '</span><span class="nm">' + p[0] +
+      (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="st">' + p[2] + '</span></section>'
+      : '<section class="slot ng-cut empty"><span class="no">P' + (n + 1) + '</span><span class="nm">EMPTY<small>기다리는 중</small></span><span class="st"></span></section>';
+  }
+  var slots = document.getElementById('slots');
+  slots.innerHTML = html;
+  slots.classList.toggle('many', MAX > 2);
+  document.getElementById('room-rule').innerHTML = MAX > 2
+    ? '<li>개인전 · ' + MAX + '명 중 마지막까지 남으면 승리</li><li>공격 줄은 정해진 규칙으로 상대 1명에게</li><li>모두 같은 블록 순서</li>'
+    : '<li>1 VS 1 · 먼저 꼭대기까지 쌓이면 패배</li><li>줄을 지우면 상대에게 공격 줄을 보냄</li><li>둘 다 같은 블록 순서</li>';
+  if (id === 'room8') document.querySelector('#room .who').firstChild.textContent = '8명 개인전 (예시)';
+  scr.classList.add('on');
+  document.getElementById('path').innerHTML = '경로: ' + (id === 'result'
+    ? 'HOME › MULTI › ROOM › BATTLE › <b>RESULT 팝업</b> (5뎁스)' : scr.dataset.path);
+  document.getElementById('dlg-result').hidden = id !== 'result';
+
+  // 보드 예시 그림 (고정 패턴)
+  var COL = { I:'#00f0ff', O:'#ffcc00', T:'#b84dff', S:'#39ff88', Z:'#ff3b30', J:'#3d7bff', L:'#ff8a00', G:'#55556a' };
+  function cell(x, c, i, j, s) { x.fillStyle = COL[c]; x.fillRect(i*s+1, j*s+1, s-2, s-2); }
+  function board(cv, rows, s) {
+    var x = cv.getContext('2d'); x.fillStyle = '#07070a'; x.fillRect(0, 0, cv.width, cv.height);
+    x.strokeStyle = '#16161e';
+    for (var i = 0; i <= 10; i++) { x.beginPath(); x.moveTo(i*s, 0); x.lineTo(i*s, 20*s); x.stroke(); }
+    for (var j = 0; j <= 20; j++) { x.beginPath(); x.moveTo(0, j*s); x.lineTo(10*s, j*s); x.stroke(); }
+    rows.forEach(function (r, k) { var y = 20 - rows.length + k;
+      for (var i = 0; i < 10; i++) if (r[i] !== '.') cell(x, r[i], i, y, s); });
+  }
+  var me = ['......T...', '.....TTT..', 'L.....ZZ.O', 'LLL.SZZ.OO', 'JJ.SS.IIII'.replace('.', 'J'),
+            'GGGG.GGGGG', 'GGGG.GGGGG'];
+  board(document.getElementById('c-me'), me.slice(2), 30);
+  var x = document.getElementById('c-me').getContext('2d'); // 떨어지는 T
+  [[4,3],[3,4],[4,4],[5,4]].forEach(function (p) { cell(x, 'T', p[0], p[1], 30); });
+  board(document.getElementById('c-opp'), ['.....SS...', 'Z...SS..OO', 'ZZ.JJJ.LOO', 'IZ.J.LLL..', 'I.TTT.IIII'.replace('.', 'O'),
+    'GGGGGG.GGG', 'GGGGGG.GGG', 'GGGGGG.GGG', 'GGGGGG.GGG'], 16);
+  function pieces(cv, list) { var c = cv.getContext('2d');
+    list.forEach(function (p, k) { p[1].forEach(function (q) { cell(c, p[0], q[0], q[1] + k * 3, 20); }); }); }
+  var SH = { I:[[0,1],[1,1],[2,1],[3,1]], O:[[1,0],[2,0],[1,1],[2,1]], S:[[1,0],[2,0],[0,1],[1,1]], L:[[2,0],[0,1],[1,1],[2,1]], J:[[0,0],[0,1],[1,1],[2,1]] };
+  pieces(document.getElementById('c-next'), [['I',SH.I],['O',SH.O],['S',SH.S],['L',SH.L],['J',SH.J]]);
+  pieces(document.getElementById('c-hold'), [['I',SH.I]]);
+</script>
+</body>
+</html>

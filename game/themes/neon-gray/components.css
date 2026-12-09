@@ -1,0 +1,162 @@
+/* ==========================================================================
+   NEON GRAY 컴포넌트 (여러 화면에서 반복해 쓰는 부품)
+   - 컴포넌트 = 버튼·패널·팝업처럼 이름표(class)만 붙이면 같은 모양이 나오는 부품
+   - 색·두께·글꼴은 tokens.css의 변수만 사용한다 (색 코드 직접 쓰기 금지)
+   - 화면 배치(어디에 놓을지)는 css/layout.css, css/menu.css가 맡는다
+   - 모든 부품을 한눈에 보려면 game/design-viewer.html 을 연다
+   목차: 1 네온 띠 · 2 버튼 · 3 패널 · 4 팝업 · 5 설정 줄 · 6 입력/목록 · 7 제목 · 8 게임 표시(HUD) · 9 안내 문구
+   ========================================================================== */
+
+/* ---- 1. 네온 띠 (핑크 → 보라 → 시안) ---- */
+.ng-strip { width: 100%; height: 4px; background: linear-gradient(90deg, var(--neon-pink), var(--neon-violet), var(--neon-cyan)); }
+
+/* ---- 2-1. 잘린 모서리 상자 (버튼·팝업의 바탕) ----
+   --cut 모서리 크기 / --edge 테두리 색 / --fill 안쪽 색 / --bw 테두리 두께 */
+.ng-cut { --cut: var(--cut-md); --edge: var(--line-strong); --fill: var(--surface-200); --bw: var(--border-strong);
+  position: relative; isolation: isolate; background: var(--edge);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.ng-cut::before { content: ""; position: absolute; inset: var(--bw); z-index: -1; background: var(--fill);
+  clip-path: polygon(calc(var(--cut) - var(--bw) * .59) 0, 100% 0, 100% calc(100% - var(--cut) + var(--bw) * .59), calc(100% - var(--cut) + var(--bw) * .59) 100%, 0 100%, 0 calc(var(--cut) - var(--bw) * .59)); }
+
+/* ---- 2-2. 버튼 (.ng-btn + 종류: --primary 핑크 / --secondary 시안 / --ghost 회색) ---- */
+.ng-btn { --cut: var(--cut-sm); --edge: var(--line-strong); --fill: var(--surface-300); --focus: var(--neon-cyan);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 40px; padding: 12px 20px;
+  border: 0; border-radius: 0; cursor: pointer; color: var(--ink);
+  font: 600 13px/16px var(--font-display); letter-spacing: .14em; text-transform: uppercase; transition: filter 120ms steps(3); }
+.ng-btn:hover { filter: brightness(1.18); }
+.ng-btn::after { content: ""; position: absolute; inset: 4px; border: 2px solid var(--focus); opacity: 0; pointer-events: none; }
+.ng-btn:focus-visible { outline: 0; }
+.ng-btn:focus-visible::after { opacity: 1; }
+.ng-btn kbd { font-family: var(--font-mono); font-size: 11px; opacity: .7; }
+.ng-btn--primary { --edge: var(--neon-pink); --fill: var(--neon-pink); --focus: var(--on-accent); color: var(--on-accent); }
+.ng-btn--secondary { --edge: var(--neon-cyan); --fill: var(--neon-cyan-dim); color: var(--neon-cyan); }
+.ng-btn--ghost { --edge: var(--line-strong); --fill: var(--surface-200); }
+.ng-btn:disabled { --edge: var(--line); --fill: var(--surface-200); color: var(--ink-faint); cursor: not-allowed; filter: none; }
+
+/* ---- 2-3. 작은 버튼 (.btn, 게임 위쪽 PAUSE) ---- */
+.btn {
+  font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 0.14em;
+  color: var(--ink); background: var(--surface-300); border: var(--border-strong) solid var(--line-strong);
+  padding: var(--space-2) var(--space-4); cursor: pointer;
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.btn:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+.btn:focus-visible { outline: 2px solid var(--neon-cyan); outline-offset: -4px; }
+.btn kbd { font-family: var(--font-mono); color: var(--ink-faint); margin-left: var(--space-2); }
+
+/* ---- 2-4. 모드 카드 안쪽: 버튼 안의 HIGH SCORE 줄 (.best) ---- */
+.best { display: flex; width: 100%; justify-content: space-between; align-items: baseline; margin-top: 2px;
+  padding-top: 6px; border-top: 1px solid currentColor; opacity: .9; }
+.best span { font: 600 11px/14px var(--font-display); letter-spacing: .14em; }
+.best b { font: 500 18px/20px var(--font-mono); letter-spacing: 0; }
+
+/* ---- 2-5. 모드 카드 (.ng-btn--card) ----
+   기본 시안 → 마우스 올림·방향키 이동(포커스) 핑크 → 선택(.is-selected) 보라로 0.5초간 5번 깜박임
+   .is-hover 는 뷰어에서 "올림 상태"를 미리 보여주기 위한 표시용 */
+.ng-btn--card { --edge: var(--neon-cyan); --fill: var(--neon-cyan-dim); --focus: var(--neon-pink); color: var(--neon-cyan); }
+.ng-btn--card:hover, .ng-btn--card:focus, .ng-btn--card.is-hover { --edge: var(--neon-pink); --fill: var(--neon-pink-dim); color: var(--neon-pink); }
+.ng-btn--card.is-selected { --edge: var(--neon-violet); --fill: var(--neon-violet-dim); color: var(--neon-violet);
+  animation: ng-card-blink-text 100ms linear 5; }          /* 100ms × 5번 = 0.5초 (single.html의 이동 대기 500ms와 같게 맞출 것) */
+.ng-btn--card.is-selected::before { animation: ng-card-blink-fill 100ms linear 5; }
+/* 변수(--fill)는 애니메이션이 안 되므로 실제 글자색·배경색을 직접 깜박임. 앞 절반 = 켜짐, 뒤 절반 = 꺼짐 */
+@keyframes ng-card-blink-text {
+  0%, 49.9% { color: var(--on-accent); }
+  50%, 100% { color: var(--neon-violet); }
+}
+@keyframes ng-card-blink-fill {
+  0%, 49.9% { background-color: var(--neon-violet); }
+  50%, 100% { background-color: var(--neon-violet-dim); }
+}
+/* 움직임을 줄이도록 설정한 사용자: 깜박이지 않고 보라색으로 채워 보여줌 */
+@media (prefers-reduced-motion: reduce) {
+  .ng-btn--card.is-selected, .ng-btn--card.is-selected::before { animation: none; }
+  .ng-btn--card.is-selected { --fill: var(--neon-violet); color: var(--on-accent); }
+}
+
+/* ---- 3. 패널 (머리글 + 본문) ---- */
+.panel { background: var(--surface-200); border: var(--border-strong) solid var(--line-strong); display: flex; flex-direction: column; }
+.panel-head {
+  font-family: var(--font-display); font-weight: 600; font-size: 12px; line-height: 16px; letter-spacing: 0.14em;
+  color: var(--neon-cyan); text-shadow: var(--text-glow-cyan);
+  padding: var(--space-2) var(--space-4); border-bottom: var(--border-thin) solid var(--line);
+}
+.panel-body { padding: var(--space-4); flex: 1; }
+
+/* ---- 4. 팝업 (.ng-dialog: 기본 빨강 / --info 시안) ---- */
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dialog-backdrop[hidden] { display: none; }
+.ng-dialog { --cut: var(--cut-lg); --edge: var(--alert-red); --fill: var(--surface-200); --tone: var(--alert-red);
+  width: 600px; color: var(--ink); }
+.ng-dialog__bar { height: 10px; background: repeating-linear-gradient(135deg, var(--tone) 0 10px, var(--surface-100) 10px 20px); }
+.ng-dialog__body { padding: 20px var(--space-6) var(--space-2); }
+.ng-dialog__title { margin: 0 0 var(--space-2); color: var(--tone); font: 700 20px/24px var(--font-display);
+  letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 0 12px var(--tone); }
+.ng-dialog__text { margin: 0 0 var(--space-4); font: 400 15px/24px var(--font-sans); }
+.ng-dialog__actions { display: flex; gap: var(--space-3); justify-content: flex-end; padding: 0 var(--space-6) var(--space-6); }
+/* 일시정지는 오류가 아니므로 시안(정보) 색 */
+.ng-dialog--info { --edge: var(--neon-cyan); --tone: var(--neon-cyan); }
+
+/* 팝업 안: 점수 / NEW HIGH SCORE! / 결과 3칸 */
+.dialog-score { display: flex; align-items: baseline; gap: var(--space-3); margin: var(--space-2) 0 var(--space-4); }
+.dialog-score span { font: 600 12px/16px var(--font-display); letter-spacing: .14em; color: var(--ink-muted); }
+.dialog-score b { font: 500 32px/36px var(--font-mono); color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+.dialog-score em { font: 700 13px/16px var(--font-display); font-style: normal; letter-spacing: .12em; color: var(--signal-amber); text-shadow: 0 0 10px var(--signal-amber); }
+.dialog-score em[hidden] { display: none; }
+.dialog-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+.dialog-stats span { display: block; font: 600 11px/14px var(--font-display); letter-spacing: .14em; color: var(--ink-muted); }
+.dialog-stats b { font: 500 18px/24px var(--font-mono); color: var(--ink); }
+
+/* ---- 5. 설정 줄: 항목 이름·설명 | 켜기/끄기 버튼 ---- */
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
+  padding: 10px 0; border-top: var(--border-thin) solid var(--line); }
+.setting-row:last-child { margin-bottom: var(--space-4); }
+.setting-name { font: 600 13px/16px var(--font-display); letter-spacing: .14em; color: var(--ink); }
+.setting-desc { margin-top: 2px; font: 400 12px/18px var(--font-sans); color: var(--ink-muted); }
+.setting-toggle { min-width: 88px; flex: 0 0 auto; }
+
+/* ---- 6. 입력칸 · 리더보드 목록 ---- */
+.field { display: block; width: 100%; margin-top: var(--space-2); padding: 10px 12px; background: var(--surface-100);
+  border: var(--border-thin) solid var(--neon-cyan); color: var(--ink); font: 500 16px/20px var(--font-mono); }
+.field:focus { outline: 2px solid var(--neon-pink); outline-offset: 2px; }
+.board-list { list-style: none; margin: 0; padding: 0; }
+.board-list li { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; padding: 7px 0;
+  border-bottom: 1px solid var(--line); font: 500 14px/18px var(--font-mono); }
+.board-list li:last-child { border-bottom: 0; }
+.board-list .r { color: var(--ink-faint); }
+.board-list .me .r, .board-list .me .s, .board-list .me .n { color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+
+/* ---- 7. 제목 (홈 로고 · 화면 제목 · 부제) ---- */
+.logo { margin: 0 0 var(--space-2); font: 700 64px/1 var(--font-display); letter-spacing: .12em; }
+.logo b { color: var(--neon-pink); text-shadow: var(--text-glow-pink); font-weight: 700; }
+.sub { font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); margin-bottom: var(--space-8); }
+.page-head h1 { margin: 0; font: 700 40px/1 var(--font-display); letter-spacing: .12em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+.page-head p { margin: var(--space-2) 0 0; font: 600 12px/16px var(--font-display); letter-spacing: .3em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+.title { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.14em; }
+.title b { color: var(--neon-pink); text-shadow: var(--text-glow-pink); font-weight: 700; }
+
+/* ---- 8. 게임 표시(HUD): 액션 · 정보 · 카운트다운 ---- */
+.action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 20px; letter-spacing: 0.06em;
+  color: var(--neon-pink); text-shadow: var(--text-glow-pink); min-height: 72px; text-align: center; }
+.action:empty::before { content: "—"; color: var(--ink-faint); text-shadow: none; }
+.action .b2b, .action .combo { color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); font-size: 13px; }
+.action .pc { color: var(--signal-amber); }
+.action .pts { color: var(--ink); text-shadow: none; font-family: var(--font-mono); font-weight: 500; font-size: 13px; }
+
+.stats { display: flex; flex-direction: column; gap: var(--space-4); }
+.stat-label { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 0.14em; color: var(--ink-muted); }
+.stat-value { font-family: var(--font-mono); font-weight: 500; font-size: 24px; line-height: 28px; color: var(--ink); }
+.stat-value.accent { color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+
+/* 시작 카운트다운 (position:relative 인 보드 상자 위에 겹침) */
+.countdown { position: absolute; inset: var(--border-strong); background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.countdown[hidden] { display: none; }
+.countdown span { font-family: var(--font-display); font-weight: 700; font-size: 96px; line-height: 1;
+  color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+.countdown.go span { font-size: 36px; letter-spacing: 0.04em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+
+/* ---- 9. 안내 문구 ---- */
+.hint { margin-top: var(--space-2); font: 400 12px/18px var(--font-sans); color: var(--ink-faint); }
+.note { margin-top: var(--space-3); font: 400 12px/18px var(--font-sans); color: var(--ink-faint); }
+.help { margin-top: var(--space-4); font-family: var(--font-mono); font-size: 13px; color: var(--ink-faint); }

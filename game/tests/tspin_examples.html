@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-SPIN 예제</title>
+<!-- T-스핀 예제 자동 생성 + 엔진 검증 페이지 (만들기·풀기 코드는 js/practice/solver.js)
+     1) 무작위로 쌓인 판에 T 자리를 파 둠
+     2) 시작 위치에서 T가 갈 수 있는 모든 경로를 찾음 (←→ 이동, 회전, ↓ 내리기)
+     3) 실제 엔진(game.js)으로 놓아 보고 T-스핀이 나온 판만 남김
+     로컬 서버로 열면 이미지(04.TetRis/예제_T스핀_*.png)와 연습 모드 데이터(js/practice/examples.js)를 저장
+     바꿀 수 있는 값: 아래 SETTINGS -->
+<style>
+  :root { --bg:#000; --panel:#07070a; --line:#4a4a5c; --text:#f2f2f5; --dim:#9a9aa8; --cyan:#00f0ff; --pink:#ff0a8a; --green:#39ff88; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'Malgun Gothic',sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:0 0 4px; color:var(--cyan); }
+  .note { color:var(--dim); font-size:13px; margin:0 0 12px; line-height:1.6; }
+  h2 { font-size:16px; color:var(--pink); margin:20px 0 8px; border-bottom:2px solid var(--line); padding-bottom:4px; }
+  .grid { display:flex; flex-wrap:wrap; gap:12px; }
+  .card { background:var(--panel); border:2px solid var(--line); padding:8px; width:max-content; }
+  .card .t { font-size:13px; font-weight:bold; margin-bottom:6px; }
+  .card .boards { display:flex; gap:8px; }
+  .card .lbl { font-size:11px; color:var(--dim); text-align:center; }
+  .card .keys { font-size:12px; margin-top:6px; font-family:Consolas,monospace; }
+  .card .ok { font-size:11px; color:var(--green); }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<h1>T-SPIN 예제 (엔진 검증)</h1>
+<p class="note" id="status">생성 중...</p>
+<p class="note">왼쪽 = 문제(쌓인 판), 오른쪽 = 정답(보라 T) · 초록 점 = 막힌 모서리, 회색 원 = 빈 모서리 (4곳 중 3곳 이상 막히면 T-스핀)<br>
+키: ← → 이동 · ↓ 끝까지 내리기 · ↻ 시계 회전(↑/X) · ↺ 반시계 회전(Z) · Space 놓기</p>
+<div id="out"></div>
+
+<script src="../js/engine/pieces.js"></script>
+<script src="../js/engine/randomizer.js"></script>
+<script src="../js/engine/rules.js"></script>
+<script src="../js/engine/game.js"></script>
+<script src="../themes/neon-gray/theme.js"></script>
+<script src="../js/practice/solver.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SETTINGS = {
+    seed: 20261203,       // 같으면 같은 예제가 나옴
+    perGroup: 16,         // 종류별 최대 개수
+    maxTries: 200000,     // 최대 시도 횟수
+    showRows: 10,         // 그림에 보이는 아래쪽 줄 수
+    cell: 20              // 칸 크기(px)
+  };
+  var GROUPS = ['T-SPIN SINGLE', 'T-SPIN DOUBLE', 'T-SPIN TRIPLE', 'MINI T-SPIN SINGLE', 'MINI T-SPIN DOUBLE'];
+
+  var S = Tetris.Solver, W = S.W, H = S.H, GARBAGE = S.GARBAGE;
+  var rand = S.rng(SETTINGS.seed);
+  S.init();
+
+  function sig(b) {
+    var rows = [], mir = [];
+    for (var y = H - SETTINGS.showRows; y < H; y++) {
+      var r = '', m = '';
+      for (var x = 0; x < W; x++) { r += b[y * W + x] ? 1 : 0; m += b[y * W + W - 1 - x] ? 1 : 0; }
+      rows.push(r); mir.push(m);
+    }
+    return [rows.join('/'), mir.join('/')];
+  }
+
+  // 그림
+  var TH = Tetris.Theme;
+  function draw(board, ans) {
+    var cs = SETTINGS.cell, rows = SETTINGS.showRows, cv = document.createElement('canvas');
+    cv.width = W * cs; cv.height = rows * cs;
+    var c = cv.getContext('2d'), top = H - rows;
+    c.fillStyle = TH.boardBg; c.fillRect(0, 0, cv.width, cv.height);
+    c.strokeStyle = TH.grid; c.lineWidth = 1;
+    for (var x = 0; x <= W; x++) { c.beginPath(); c.moveTo(x * cs + .5, 0); c.lineTo(x * cs + .5, cv.height); c.stroke(); }
+    for (var y = 0; y <= rows; y++) { c.beginPath(); c.moveTo(0, y * cs + .5); c.lineTo(cv.width, y * cs + .5); c.stroke(); }
+    function fill(p, col) { var px = p % W, py = Math.floor(p / W) - top; c.fillStyle = col; c.fillRect(px * cs + 2, py * cs + 2, cs - 3, cs - 3); }
+    for (var p = top * W; p < H * W; p++) if (board[p]) fill(p, board[p] === GARBAGE ? TH.garbage : TH.stack);
+    if (ans) {
+      c.shadowColor = TH.pieces.T; c.shadowBlur = 8;
+      ans.cells.forEach(function (p) { fill(p, TH.pieces.T); });
+      c.shadowBlur = 0;
+      var cx = ans.x + 1, cy = ans.y + 1 - top;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (d) {
+        var gx = cx + d[0], gy = cy + d[1], bx = gx * cs + cs / 2, by = gy * cs + cs / 2;
+        var blocked = gx < 0 || gx >= W || gy >= rows || board[(gy + top) * W + gx];
+        c.beginPath(); c.arc(bx, by, 4, 0, 7);
+        if (blocked) { c.fillStyle = '#39ff88'; c.fill(); } else { c.strokeStyle = '#9a9aa8'; c.lineWidth = 2; c.stroke(); }
+      });
+    }
+    return cv;
+  }
+
+  var bins = {}, seenSig = {}, tries = 0;
+  GROUPS.forEach(function (g) { bins[g] = []; });
+  function room(name) { return bins[name] && bins[name].length < SETTINGS.perGroup; }
+
+  function step() {
+    var t0 = performance.now();
+    while (performance.now() - t0 < 30 && tries < SETTINGS.maxTries) {
+      tries++;
+      var focus = bins['T-SPIN DOUBLE'].length >= SETTINGS.perGroup && bins['T-SPIN SINGLE'].length >= SETTINGS.perGroup;
+      var e = S.makeBoard(rand, focus); if (!e) continue;
+      var sg = sig(e.board); if (seenSig[sg[0]] || seenSig[sg[1]]) continue;
+      var ans = S.solve(e.board, e.cells, room);
+      if (!ans) continue;
+      seenSig[sg[0]] = 1;
+      ans.board = e.board;
+      bins[ans.name].push(ans);
+    }
+    var total = 0; GROUPS.forEach(function (g) { total += bins[g].length; });
+    document.getElementById('status').textContent = '시도 ' + tries + '회 · 예제 ' + total + '개';
+    var full = GROUPS.every(function (g) { return bins[g].length >= SETTINGS.perGroup; });
+    if (tries < SETTINGS.maxTries && !full) setTimeout(step, 0); else render(total);
+  }
+
+  function render(total) {
+    var out = document.getElementById('out'), n = 0;
+    GROUPS.forEach(function (g) {
+      var list = bins[g];
+      var h = document.createElement('h2'); h.textContent = g + ' (' + list.length + ')'; out.appendChild(h);
+      var grid = document.createElement('div'); grid.className = 'grid'; out.appendChild(grid);
+      list.forEach(function (e) {
+        n++;
+        var card = document.createElement('div'); card.className = 'card';
+        card.innerHTML = '<div class="t">#' + n + ' ' + g + '</div><div class="boards"><div></div><div></div></div>' +
+          '<div class="keys">' + e.path.join(' ') + ' Space</div>' +
+          '<div class="ok">✓ 엔진 재생 확인' + (e.kick5 ? ' · 월킥 5번째(일반 판정)' : '') + '</div>';
+        var bs = card.querySelectorAll('.boards > div');
+        bs[0].appendChild(draw(e.board)); bs[0].insertAdjacentHTML('beforeend', '<div class="lbl">문제</div>');
+        bs[1].appendChild(draw(e.board, e)); bs[1].insertAdjacentHTML('beforeend', '<div class="lbl">정답</div>');
+        grid.appendChild(card);
+      });
+    });
+    document.getElementById('status').textContent += ' · 완료';
+    if (location.protocol.indexOf('http') === 0) { saveSheets(); saveExamples(); } // 로컬 서버로 열었을 때만 파일 저장
+    window.TSPIN_DONE = { total: total, counts: GROUPS.map(function (g) { return g + ':' + bins[g].length; }) };
+  }
+
+  // 종류별로 한 장짜리 이미지 (4칸 x n줄, 문제·정답 한 쌍씩)
+  function sheet(g, startNo) {
+    var list = bins[g], cs = SETTINGS.cell, bw = W * cs, bh = SETTINGS.showRows * cs;
+    var pw = bw * 2 + 8, ph = bh + 46, cols = 4, pad = 12, head = 40;
+    var rowsN = Math.ceil(list.length / cols), cv = document.createElement('canvas');
+    cv.width = pad + cols * (pw + pad); cv.height = head + rowsN * (ph + pad) + pad;
+    var c = cv.getContext('2d');
+    c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = '#ff0a8a'; c.font = 'bold 20px Malgun Gothic'; c.fillText(g + ' 예제 ' + list.length + '개  (왼쪽 문제 · 오른쪽 정답 · 초록 점 = 막힌 모서리)', pad, 28);
+    list.forEach(function (e, i) {
+      var x = pad + (i % cols) * (pw + pad), y = head + Math.floor(i / cols) * (ph + pad);
+      c.fillStyle = '#f2f2f5'; c.font = 'bold 13px Malgun Gothic'; c.fillText('#' + (startNo + i), x, y + 12);
+      c.drawImage(draw(e.board), x, y + 18); c.drawImage(draw(e.board, e), x + bw + 8, y + 18);
+      c.fillStyle = '#00f0ff'; c.font = '13px Consolas, Malgun Gothic'; c.fillText(e.path.join(' ') + ' Space', x, y + 18 + bh + 18);
+    });
+    return cv;
+  }
+  function saveSheets() {
+    var no = 1;
+    GROUPS.forEach(function (g, i) {
+      if (!bins[g].length) return; // 못 찾은 종류는 이미지 안 만듦
+      var cv = sheet(g, no); no += bins[g].length;
+      cv.toBlob(function (blob) {
+        fetch('/save?name=' + encodeURIComponent('예제_T스핀_' + (i + 1) + '_' + g.replace(/ /g, '_') + '.png'), { method: 'POST', body: blob });
+      });
+    });
+  }
+  // 연습 모드 데이터: 이미지와 같은 번호 순서
+  function saveExamples() {
+    var list = [];
+    GROUPS.forEach(function (g) { bins[g].forEach(function (e) { list.push(S.toData(e.board, e)); }); });
+    var text = '// 자동 생성 파일 (tests/tspin_examples.html, 시드 ' + SETTINGS.seed + '). 직접 고치지 말고 예제 페이지로 다시 만들기\n' +
+      '// 번호 = 예제 이미지 번호. rows: 아래쪽 ' + S.ROWS + '줄 (. 빈칸, G 쓰레기 줄, S 쌓인 블록), 정답 T = rot·x·y\n' +
+      'var Tetris = window.Tetris || (window.Tetris = {});\nTetris.EXAMPLES = [\n' +
+      list.map(function (d, i) { return '  /* ' + (i + 1) + ' */ ' + JSON.stringify(d); }).join(',\n') + '\n];\n';
+    fetch('/save?name=examples.js', { method: 'POST', body: new Blob([text], { type: 'text/plain' }) });
+  }
+
+  step();
+})();
+</script>
+</body>
+</html>

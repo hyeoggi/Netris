@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Netris</title>
+  <!-- 게임 화면. 모드: play.html?mode=tetris (끝없이) / play.html?mode=60s (60초). 테마: 폴더 이름만 바꾸면 디자인 교체 -->
+  <link rel="stylesheet" href="themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+</head>
+<body>
+  <div class="ng-strip"></div>
+
+  <!-- 모바일 기기: 실행 막음 -->
+  <div id="mobile-block" class="block-msg" hidden>
+    <h1>PC ONLY</h1>
+    <p>이 게임은 키보드로 조작한다.<br>PC 웹 브라우저로 접속해 주세요.</p>
+  </div>
+
+  <div id="app" hidden>
+    <div class="top-bar">
+      <div class="title"><b>NE</b>TRIS<span id="mode-name"></span></div>
+      <button id="pause-btn" class="btn">PAUSE<kbd>ESC</kbd></button>
+    </div>
+
+    <main class="game">
+      <section class="panel left-top">
+        <div class="panel-head">ACTION</div>
+        <div class="panel-body"><div id="action" class="action"></div></div>
+      </section>
+      <section class="panel left-bot">
+        <div class="panel-head">STATUS</div>
+        <div class="panel-body stats">
+          <div><div class="stat-label" id="time-label">TIME</div><div id="time" class="stat-value">00:00.00</div></div>
+          <div><div class="stat-label">MY SCORE</div><div id="score" class="stat-value accent">0</div></div>
+          <div><div class="stat-label">HIGH SCORE</div><div id="high" class="stat-value">—</div></div>
+          <div><div class="stat-label">LEVEL</div><div id="level" class="stat-value">1</div></div>
+          <div><div class="stat-label">LINE</div><div id="lines" class="stat-value">0</div></div>
+        </div>
+      </section>
+
+      <div class="board-wrap">
+        <canvas id="board"></canvas>
+        <!-- 시작 카운트다운 3, 2, 1 → GAME START! -->
+        <div id="countdown" class="countdown" hidden><span id="countdown-text"></span></div>
+      </div>
+
+      <section class="panel right-top">
+        <div class="panel-head">HOLD</div>
+        <div class="panel-body"><canvas id="hold"></canvas></div>
+      </section>
+      <section class="panel right-bot">
+        <div class="panel-head">NEXT</div>
+        <div class="panel-body"><canvas id="next"></canvas></div>
+      </section>
+    </main>
+
+    <!-- 팝업 (디자인 시스템 Dialog·Button) -->
+    <div id="dialog-pause" class="dialog-backdrop" hidden>
+      <div class="ng-dialog ng-dialog--info ng-cut" role="dialog" aria-labelledby="pause-title">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 id="pause-title" class="ng-dialog__title">Paused</h3>
+          <p class="ng-dialog__text">게임이 일시정지됐습니다. Esc를 누르면 이어서 합니다.</p>
+        </div>
+        <div class="ng-dialog__actions">
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="home">Home</button>
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="settings">Settings</button>
+          <button class="ng-btn ng-cut ng-btn--secondary" data-act="retry">Retry</button>
+          <button class="ng-btn ng-cut ng-btn--primary" data-act="resume">Resume<kbd>ESC</kbd></button>
+        </div>
+      </div>
+    </div>
+    <div id="dialog-over" class="dialog-backdrop" hidden>
+      <div class="ng-dialog ng-cut" role="dialog" aria-labelledby="over-title">
+        <div class="ng-dialog__bar"></div>
+        <div class="ng-dialog__body">
+          <h3 id="over-title" class="ng-dialog__title">Game over</h3>
+          <div class="dialog-score"><span>SCORE</span><b id="over-score">0</b><em id="over-new" hidden>NEW HIGH SCORE!</em></div>
+          <div class="dialog-stats">
+            <div><span>HIGH SCORE</span><b id="over-high">—</b></div>
+            <div><span>LINE</span><b id="over-lines">0</b></div>
+            <div><span>TIME</span><b id="over-time">00:00.00</b></div>
+          </div>
+        </div>
+        <div class="ng-dialog__actions">
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="home">Home</button>
+          <button class="ng-btn ng-cut ng-btn--ghost" data-act="settings">Settings</button>
+          <button class="ng-btn ng-cut ng-btn--primary" data-act="retry">Retry<kbd>R</kbd></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="help">← → 이동 · ↓ 소프트 · <span data-help="space">SPACE 하드</span> · ↑/X 시계 · Z 반시계 · C 홀드 · ESC 일시정지 · R 다시하기</div>
+  </div>
+
+  <div id="dev" hidden></div>
+
+  <script src="js/device.js"></script>
+  <script src="js/engine/pieces.js"></script>
+  <script src="js/engine/randomizer.js"></script>
+  <script src="js/engine/rules.js"></script>
+  <script src="js/engine/game.js"></script>
+  <script src="themes/neon-gray/theme.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/input/keyboard.js"></script>
+  <script src="js/render/renderer.js"></script>
+  <script src="js/render/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

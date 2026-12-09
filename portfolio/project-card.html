@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netris — 프로젝트 카드</title>
+<style>
+  /* 색 값은 게임의 tokens.css와 같은 값입니다. 바꾸려면 여기만 수정하세요. */
+  :root{
+    --bg:#000; --panel:#0a0a10; --line:#a0a0b0; --text:#fff; --muted:#9a9ab0;
+    --pink:#ff0a8a; --cyan:#00f0ff; --violet:#b84dff; --amber:#ffcc00; --green:#39ff88;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+       font-family:"Pretendard","Malgun Gothic",sans-serif;display:grid;place-items:center;padding:32px}
+
+  /* ===== 카드 컴포넌트 ===== */
+  .card{width:380px;background:var(--panel);border:3px solid var(--line);
+        clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+        display:flex;flex-direction:column;text-decoration:none;color:inherit;
+        transition:transform .15s}
+  .card:hover{transform:translateY(-4px)}
+  .card:hover .card__thumb{box-shadow:inset 0 0 0 4px var(--pink)}
+  .card__bar{height:4px;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan))}
+  .card__thumb{aspect-ratio:16/10;background:#050508 center/cover no-repeat;
+               border-bottom:2px solid var(--line);transition:box-shadow .15s}
+  .card__body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+  .card__label{font:700 11px/1 "Chakra Petch",monospace;letter-spacing:.14em;color:var(--cyan)}
+  .card__title{margin:0;font:700 28px/1.1 "Chakra Petch","Malgun Gothic",sans-serif;letter-spacing:.04em}
+  .card__title em{font-style:normal;color:var(--pink);text-shadow:0 0 10px var(--pink)}
+  .card__tagline{margin:0;font-size:14px;line-height:1.55;color:var(--muted)}
+  .card__tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+  .card__tags li{font:600 11px/1 "JetBrains Mono",monospace;color:var(--cyan);
+                 border:1px solid var(--cyan);padding:5px 8px}
+  .card__roles{margin:0;padding:12px 0 0;border-top:1px solid #33334a;list-style:none;
+               font-size:13px;line-height:1.6}
+  .card__roles li::before{content:"▸ ";color:var(--pink)}
+  .card__links{display:flex;gap:14px;font:700 12px/1 "Chakra Petch",monospace;letter-spacing:.08em}
+  .card__links a{color:var(--text);border-bottom:2px solid var(--pink);padding-bottom:3px;text-decoration:none}
+  .card__links a:hover{color:var(--pink)}
+  .card__links .is-todo{color:#666;border-color:#444;cursor:default}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+/* ============================================================
+   ✍️ 카드에 들어갈 내용은 여기만 고치세요. (아래 화면 코드는 건드릴 필요 없음)
+   - thumbnail: 스크린샷 경로. 재촬영 후 파일만 바꿔 끼우거나 이 줄만 수정
+   - links.url 이 빈 문자열("")이면 "준비 중"으로 회색 표시됩니다
+   ============================================================ */
+const PROJECT = {
+  label:   "WEB GAME · 2026.12",
+  name:    ["NE", "TRIS"],                       // [강조색 부분, 나머지]
+  fullName:"Netris (Neon + Tetris)",
+  tagline: "네온 감성의 웹 테트리스. T-스핀을 직접 연습하며 배우는 싱글 플레이 게임.",
+  thumbnail: "../docs/screenshots/play-2-action.jpg",   // ← 재촬영 후 교체
+  tags:    ["HTML", "CSS", "JavaScript", "Canvas", "Claude Code"],
+  roles: [                                       // 내가 맡은 부분 (2~3줄 권장)
+    "기획 · PRD 작성 · 규칙 결정",
+    "디자인 방향 결정 · 플레이 검수",
+    "T-스핀 연습 모드 기획 (예제 64개)"
+  ],
+  links: [
+    { text: "README",  url: "../README.md" },
+    { text: "DEMO",    url: "" },              // 배포 후 주소 입력
+    { text: "GITHUB",  url: "" }               // 저장소 주소 입력
+  ]
+};
+
+/* ---------- 화면 만들기 (수정 불필요) ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const P = PROJECT;
+document.getElementById("root").innerHTML = `
+  <article class="card" aria-label="${esc(P.fullName)}">
+    <div class="card__bar"></div>
+    <div class="card__thumb" role="img" aria-label="${esc(P.fullName)} 스크린샷"
+         style="background-image:url('${esc(P.thumbnail)}')"></div>
+    <div class="card__body">
+      <span class="card__label">${esc(P.label)}</span>
+      <h2 class="card__title"><em>${esc(P.name[0])}</em>${esc(P.name[1])}</h2>
+      <p class="card__tagline">${esc(P.tagline)}</p>
+      <ul class="card__tags">${P.tags.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <ul class="card__roles">${P.roles.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="card__links">${P.links.map(l => l.url
+        ? `<a href="${esc(l.url)}">${esc(l.text)}</a>`
+        : `<a class="is-todo" title="준비 중">${esc(l.text)}</a>`).join("")}</div>
+    </div>
+  </article>`;
+</script>
+</body>
+</html>

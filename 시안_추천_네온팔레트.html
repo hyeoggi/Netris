@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>시안 · 추천안 네온 팔레트</title>
+  <!-- 시안 전용 페이지: 게임 파일은 바꾸지 않고, 실제 CSS(theme.css, menu.css)를 불러와 추천 디자인만 덧씌워 보여줌 -->
+  <link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="game/css/menu.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 60px 56px; background: var(--void); color: var(--ink); font-family: var(--font-sans); }
+    h1 { margin: 0 0 4px; font: 700 24px/1.2 var(--font-display); letter-spacing: .1em; color: var(--neon-pink); text-shadow: var(--text-glow-pink); }
+    .lead { margin: 0 0 24px; font-size: 14px; color: var(--ink-muted); max-width: 1000px; }
+    h2 { margin: 44px 0 6px; font: 700 16px/1.2 var(--font-display); letter-spacing: .12em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+    h2 + p { margin: 0 0 20px; font-size: 13px; color: var(--ink-muted); }
+    figure { margin: 0; }
+    figcaption { margin-top: 14px; font: 600 12px/1.5 var(--font-display); letter-spacing: .1em; }
+    figcaption small { display: block; margin-top: 2px; font: 400 12px/1.5 var(--font-sans); letter-spacing: 0; color: var(--ink-faint); }
+
+    /* ===== 메뉴별 블록 색 (tokens.css 의 --piece-*) ===== */
+    .pal-pink  { --c: var(--piece-l); }   /* L */
+    .pal-blue  { --c: var(--piece-j); }   /* J */
+    .pal-green { --c: var(--piece-s); }   /* S */
+    .pal-cyan  { --c: var(--piece-i); }   /* I */
+    .pal-amber { --c: var(--piece-o); }   /* O */
+
+    /* 범례 */
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 16px 18px; border: var(--border-thin) dashed var(--line); font-size: 13px; color: var(--ink-muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { width: 16px; height: 16px; display: inline-block; border: 1px solid rgba(255,255,255,.4); }
+    .legend b { color: var(--ink); }
+
+    /* ===== 추천 버튼: 기본 / 불 켜진(호버·방향키) / 선택 ===== */
+    .nb { --edge: color-mix(in srgb, var(--c) 62%, #000); --fill: color-mix(in srgb, var(--c) 7%, #000); color: color-mix(in srgb, var(--c) 88%, #000); }
+    .nb.is-fill { --edge: var(--c); --fill: var(--c); color: var(--on-accent); }              /* 홈의 SINGLE: 기본에서만 채움 유지 */
+    .nb.is-hover { --edge: var(--c); --fill: color-mix(in srgb, var(--c) 15%, #000); color: var(--c); text-shadow: 0 0 10px var(--c); }
+    .nb.is-hover::after { opacity: 1; border: 6px solid var(--c); box-shadow: 0 0 12px var(--c), inset 0 0 16px var(--c); }   /* 6px 굵은 테두리 + 안쪽·바깥쪽 번짐 */
+    .nb.is-on  { --edge: var(--neon-violet); --fill: var(--neon-violet); color: var(--on-accent); text-shadow: none; }               /* 선택 깜박임: 켜짐 */
+    .nb.is-off { --edge: var(--neon-violet); --fill: var(--neon-violet-dim); color: var(--neon-violet); }                            /* 선택 깜박임: 꺼짐 */
+    /* 참고: 요청하신 "검정 8px" */
+    .nb.is-black8::after { opacity: 1; border: 8px solid var(--on-accent); }
+    /* 클립(모서리 자름) 때문에 바깥 번짐은 감싸는 요소(.g)에 준다 */
+    .g.hov { filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 16px color-mix(in srgb, var(--c) 65%, transparent)); }
+
+    /* ===== A. 홈 메뉴 3열 ===== */
+    .grid3 { display: grid; grid-template-columns: repeat(3, 306px); gap: 34px 44px; }
+    nav.menu.fixed { width: 306px; height: 118px; }
+    .rowtitle { grid-column: 1 / -1; margin: 8px 0 -14px; font: 700 13px/1 var(--font-display); letter-spacing: .14em; color: var(--ink); }
+    .rowtitle small { font: 400 12px/1 var(--font-sans); letter-spacing: 0; color: var(--ink-faint); margin-left: 8px; }
+    .note { align-self: center; font-size: 13px; line-height: 1.7; color: var(--ink-muted); border: var(--border-thin) dashed var(--line); padding: 14px 16px; }
+    .note b { color: var(--ink); }
+
+    /* ===== B. 싱글 화면 (카드가 .g 로 감싸져 있어 레이아웃을 다시 지정) ===== */
+    .single-wrap { width: 754px; margin: 0; }
+    .single-wrap .page-head h1 { font-size: 40px; }
+    .menu .g { flex: 1 0 auto; display: flex; }
+    .menu .g > .ng-btn { flex: 1; width: 100%; min-height: 48px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 14px var(--space-6); }
+    .menu .g > .ng-btn small { font: 400 12px/17px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .85; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>RECOMMENDED · NEON PALETTE</h1>
+  <p class="lead">제안하신 내용(굵은 호버 테두리 · 검정 말고 네온 색 · 메뉴별 블록 색 · 선택 시 보라 깜박임)을 하나로 묶은 추천안입니다.
+     호버는 "불 켜진 네온 사인"처럼 <b>메뉴 고유 색의 6px 테두리 + 번짐</b>으로 표현했습니다.</p>
+
+  <div class="legend">
+    <span><i style="background:var(--piece-l)"></i><b>SINGLE</b> L 핑크</span>
+    <span><i style="background:var(--piece-j)"></i><b>MULTI</b> J 파랑</span>
+    <span><i style="background:var(--piece-s)"></i><b>SETTINGS</b> S 초록</span>
+    <span><i style="background:var(--piece-i)"></i><b>TETRIS</b> I 시안 (I블록 = 4줄)</span>
+    <span><i style="background:var(--piece-o)"></i><b>60 SEC</b> O 앰버 (시계)</span>
+    <span><i style="background:var(--piece-s)"></i><b>T-SPIN</b> S 초록 (연습)</span>
+    <span><i style="background:var(--neon-violet)"></i><b>보라(T)</b> 선택 깜박임 전용</span>
+    <span><i style="background:var(--piece-z)"></i><b>빨강(Z)</b> 오류·게임오버 전용</span>
+  </div>
+
+  <!-- ===== A ===== -->
+  <h2>A. 홈 메뉴 · 상태별</h2>
+  <p>위에서부터 기본 → 호버·방향키 → 선택(보라 깜박임). 홈 화면은 지금 구성을 유지했습니다.</p>
+  <div class="grid3">
+    <div class="rowtitle">기본<small>어두운 바탕 + 메뉴 색 테두리 (SINGLE만 지금처럼 채움)</small></div>
+    <figure><div class="g pal-pink"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-fill">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav></div><figcaption>SINGLE<small>L 핑크 · 채움 유지</small></figcaption></figure>
+    <figure><div class="g pal-blue"><nav class="menu fixed"><button class="ng-btn ng-cut nb">Multi <small>준비 중 · 서버 연결 후</small></button></nav></div><figcaption>MULTI<small>J 파랑 · (출시 후 활성)</small></figcaption></figure>
+    <figure><div class="g pal-green"><nav class="menu fixed"><button class="ng-btn ng-cut nb">Settings <small>키·소리·소닉 드롭</small></button></nav></div><figcaption>SETTINGS<small>S 초록</small></figcaption></figure>
+
+    <div class="rowtitle">호버 · 방향키<small>6px 테두리 + 안쪽 번짐 + 글자 번짐 + 바깥 번짐</small></div>
+    <figure><div class="g hov pal-pink"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-hover">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav></div><figcaption>SINGLE 호버<small>채움이 꺼지고 테두리가 켜짐</small></figcaption></figure>
+    <figure><div class="g hov pal-blue"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-hover">Multi <small>준비 중 · 서버 연결 후</small></button></nav></div><figcaption>MULTI 호버<small>활성화된 뒤의 모습</small></figcaption></figure>
+    <figure><div class="g hov pal-green"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-hover">Settings <small>키·소리·소닉 드롭</small></button></nav></div><figcaption>SETTINGS 호버<small>S 초록</small></figcaption></figure>
+
+    <div class="rowtitle">선택 · 보라 깜박임<small>켜짐 ↔ 꺼짐을 0.5초에 5번 반복</small></div>
+    <figure><div class="g pal-pink"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-on">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav></div><figcaption>켜짐<small>보라 채움 + 검정 글자</small></figcaption></figure>
+    <figure><div class="g pal-pink"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-off">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav></div><figcaption>꺼짐<small>어두운 보라 + 보라 글자</small></figcaption></figure>
+    <div class="note"><b>색 규칙</b><br>보라는 "선택됨" 신호로만 쓰고, 메뉴 색에서는 뺐습니다. 메뉴 색이 보라면 선택해도 색이 안 바뀌어 보이기 때문입니다.</div>
+
+    <div class="rowtitle">참고 · 요청하신 검정 8px<small>비교용</small></div>
+    <figure><div class="g pal-pink"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-fill is-black8">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav></div><figcaption>핑크 위 검정 8px<small>굵어졌지만 네온 느낌은 없음</small></figcaption></figure>
+    <figure><div class="g pal-green"><nav class="menu fixed"><button class="ng-btn ng-cut nb is-black8">Settings <small>키·소리·소닉 드롭</small></button></nav></div><figcaption>어두운 버튼 위 검정 8px<small>바탕과 구분이 안 되어 거의 안 보임</small></figcaption></figure>
+  </div>
+
+  <!-- ===== B ===== -->
+  <h2>B. 싱글 모드 선택 화면에 적용한 모습</h2>
+  <p>TETRIS 카드에 마우스를 올린 상태입니다. 카드마다 다른 색이라 한눈에 구분됩니다.</p>
+  <div class="single-wrap">
+    <div class="page-head">
+      <div><h1>SINGLE</h1><p>CHOOSE A MODE</p></div>
+      <button class="ng-btn ng-cut ng-btn--ghost">Back<kbd>ESC</kbd></button>
+    </div>
+    <main class="split single">
+      <section class="panel">
+        <div class="panel-head">LEADERBOARD · 60 SEC</div>
+        <div class="panel-body">
+          <ol class="board-list"><li class="me"><span class="r">—</span><span class="n">PLAYER</span><span class="s">—</span></li></ol>
+          <div class="note" style="border:0;padding:0;margin-top:12px;font-size:12px;color:var(--ink-faint)">지금은 이 브라우저의 내 기록만 보입니다.<br>다른 사람과의 순위는 서버 연결 후 공개됩니다.</div>
+        </div>
+      </section>
+      <nav class="menu">
+        <div class="g hov pal-cyan"><button class="ng-btn ng-cut nb is-hover">Tetris
+          <small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small>
+          <span class="best"><span>HIGH SCORE</span><b>70,341</b></span></button></div>
+        <div class="g pal-amber"><button class="ng-btn ng-cut nb">60 Sec
+          <small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small>
+          <span class="best"><span>HIGH SCORE</span><b>—</b></span></button></div>
+        <div class="g pal-green"><button class="ng-btn ng-cut nb">T-Spin Practice
+          <small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small>
+          <span class="best"><span>HIGH SCORE</span><b>—</b></span></button></div>
+      </nav>
+    </main>
+    <div class="help" style="text-align:center">↑ ↓ 모드 이동 · ENTER 시작 · ESC 홈으로</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* 홈·싱글 선택 화면 배치 (시안_홈화면, 시안_싱글모드선택_리더보드 기준). 색·글꼴은 테마 변수만 사용.
+   부품 모양(로고, 제목, 입력칸, 리더보드 목록 등)은 themes/neon-gray/components.css */
+body.menu-page { justify-content: center; min-height: 100vh; }
+.menu-page .ng-strip { position: fixed; top: 0; left: 0; }
+.menu-page #app { display: flex; flex-direction: column; align-items: center; }
+.menu-page #app[hidden] { display: none; }
+
+/* 싱글 선택 머리: 제목 | BACK */
+.page-head { width: 754px; display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: var(--space-6); }
+
+/* 왼쪽 정보 | 오른쪽 세로 메뉴, 위·아래 끝선 맞춤 */
+.split { display: grid; column-gap: var(--space-6); align-items: stretch; }
+.split.home { grid-template-columns: 230px 306px; }
+.split.single { width: 754px; grid-template-columns: 1fr 320px; }
+.side { display: flex; flex-direction: column; gap: var(--space-4); }
+.side .panel:last-child { flex: 1; }
+.menu { display: flex; flex-direction: column; gap: var(--space-3); }
+.menu > .ng-btn { flex: 1 0 auto; width: 100%; justify-content: space-between; min-height: 48px; }
+.menu > .ng-btn small { font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; opacity: .8; }
+.split.single .menu { gap: var(--space-4); }
+.split.single .menu > .ng-btn { flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 14px var(--space-6); }
+.split.single .menu > .ng-btn small { opacity: .85; text-align: left; font-size: 12px; line-height: 17px; }
+
+.score-row { margin-bottom: var(--space-4); }

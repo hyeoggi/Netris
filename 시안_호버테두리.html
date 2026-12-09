@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>시안 · 호버 테두리 (3배 두께)</title>
+  <!-- 시안 전용 페이지: 게임 파일은 바꾸지 않고, 실제 CSS(theme.css, menu.css)를 불러와 "호버 테두리"만 덧씌워 비교 -->
+  <link rel="stylesheet" href="game/themes/neon-gray/theme.css">
+  <link rel="stylesheet" href="game/css/menu.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 36px 60px 40px; background: var(--void); color: var(--ink); font-family: var(--font-sans); }
+    h1 { margin: 0 0 4px; font: 700 22px/1.2 var(--font-display); letter-spacing: .1em; color: var(--neon-cyan); text-shadow: var(--text-glow-cyan); }
+    .lead { margin: 0 0 28px; font-size: 14px; color: var(--ink-muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 306px); gap: 36px 40px; }
+    figure { margin: 0; }
+    figcaption { margin-top: 12px; font: 600 12px/1.5 var(--font-display); letter-spacing: .1em; }
+    figcaption small { display: block; margin-top: 2px; font: 400 12px/1.5 var(--font-mono); letter-spacing: 0; color: var(--ink-faint); }
+    nav.menu { width: 306px; height: 118px; }
+
+    /* 호버(포커스) 테두리: 버튼 안쪽 4px 안에 그려지는 사각 테두리. 지금 2px 검정 → 6px 네온 */
+    .ring::after { opacity: 1; }
+    .ring-now::after  { border-width: 2px; border-color: var(--on-accent); }              /* 지금 */
+    .ring-cyan::after   { border-width: 6px; border-color: var(--neon-cyan); }
+    .ring-amber::after  { border-width: 6px; border-color: var(--signal-amber); }
+    .ring-green::after  { border-width: 6px; border-color: var(--piece-s); }
+    .ring-violet::after { border-width: 6px; border-color: var(--neon-violet); }
+
+    .note { align-self: center; font-size: 13px; line-height: 1.7; color: var(--ink-muted); border: var(--border-thin) dashed var(--line); padding: 16px; }
+    .note b { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <h1>HOVER BORDER · 3×</h1>
+  <p class="lead">핑크로 채워진 버튼 위에 마우스를 올렸을 때(또는 방향키로 선택했을 때)의 테두리 비교. 두께 2px → 6px.</p>
+
+  <div class="grid">
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-now">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>지금 · 검정 2px<small>--on-accent · 2px</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-cyan">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>A · 시안 6px<small>--neon-cyan · 6px</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-amber">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>B · 앰버 6px<small>--signal-amber · 6px</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-green">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>C · 네온 그린 6px<small>--piece-s · 6px</small></figcaption>
+    </figure>
+    <figure>
+      <nav class="menu"><button class="ng-btn ng-cut ng-btn--primary ring ring-violet">Single <small>TETRIS · 60 SEC · T-SPIN</small></button></nav>
+      <figcaption>D · 보라 6px<small>--neon-violet · 6px (선택 깜박임과 같은 색)</small></figcaption>
+    </figure>
+    <div class="note"><b>비교 포인트</b><br>글자는 그대로 검정입니다. 테두리가 글자와 가까워지므로 6px에서 답답해 보이지 않는지 같이 봐 주세요.</div>
+  </div>
+</body>
+</html>
