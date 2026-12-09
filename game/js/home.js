@@ -32,5 +32,5 @@ var Tetris = window.Tetris || (window.Tetris = {});
     else if (b.dataset.act === 'settings') T.Settings.open({ onClose: function () { b.focus(); } });
   });
 
-  T.Menu.init({ root: document.getElementById('menu'), esc: true });
+  T.Menu.init({ root: document.getElementById('menu'), esc: true, hoverFocus: true }); // 마우스를 올린 카드로 선택을 옮겨, 방향키와 마우스가 같은 "현재 선택" 한 장만 가리키게 함 (싱글 선택과 같음)
 })(Tetris);

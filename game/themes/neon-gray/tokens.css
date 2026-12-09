@@ -80,4 +80,19 @@
   --cut-sm: 6px;   /* 버튼 */
   --cut-md: 12px;  /* 중간 상자 */
   --cut-lg: 20px;  /* 팝업 */
+  --cut-card: 14px; /* 메뉴 카드 */
+
+  /* ---- 9. 메뉴 카드 (홈 화면 .ng-menu-card): 얇은 두 색 선 + 두 모서리 브래킷 ---- */
+  --card-line: 1px;              /* 카드 선 두께 */
+  --card-bracket-len: 16px;      /* 브래킷(모서리 ㄱ자) 길이, 평상시 */
+  --card-bracket-len-hover: 32px; /* 호버·키보드 선택 때 (평상시의 2배) */
+  --card-bracket-w: 2px;         /* 브래킷 두께, 평상시 */
+  --card-bracket-w-hover: 4px;   /* 호버·키보드 선택 때 (평상시의 2배) */
+  --card-tint: 5%;               /* 카드 안쪽 바탕에 섞는 카드 색의 비율 */
+  --card-glow-1: 5px;            /* 호버 번짐: 첫째 색 반경 */
+  --card-glow-2: 8px;            /* 호버 번짐: 둘째 색 반경 */
+  --card-press: 0.965;           /* 선택하면 카드가 눌려 이 비율로 작아짐 */
+  --card-dim: 0.3;               /* 선택하면 나머지 카드의 밝기 */
+  --card-glow-sel-1: 8px;        /* 선택 번짐: 첫째 색 반경 */
+  --card-glow-sel-2: 20px;       /* 선택 번짐: 둘째 색 반경 */
 }

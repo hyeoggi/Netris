@@ -35,15 +35,9 @@
       </section>
 
       <nav class="menu" id="menu">
-        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="play.html?mode=tetris">Tetris
-          <small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small>
-          <span class="best"><span>HIGH SCORE</span><b id="high-tetris">—</b></span></button>
-        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="play.html?mode=60s">60 Sec
-          <small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small>
-          <span class="best"><span>HIGH SCORE</span><b id="high-sec60">—</b></span></button>
-        <button class="ng-btn ng-cut ng-btn--card" data-nav data-go="practice.html">T-Spin Practice
-          <small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small>
-          <span class="best"><span>HIGH SCORE</span><b id="high-practice">—</b></span></button>
+        <button class="ng-menu-card ng-menu-card--mint" data-nav data-go="play.html?mode=tetris"><span class="ng-menu-card__in"><i><b>Tetris</b><small>게임 오버까지 끝없이 쌓기. 10줄마다 레벨이 올라 빨라진다.</small><span class="best"><span>HIGH SCORE</span><b id="high-tetris">—</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--pink" data-nav data-go="play.html?mode=60s"><span class="ng-menu-card__in"><i><b>60 Sec</b><small>60초 동안 최대한 높은 점수 도전. 속도는 끝까지 같다.</small><span class="best"><span>HIGH SCORE</span><b id="high-sec60">—</b></span></i></span></button>
+        <button class="ng-menu-card ng-menu-card--cyan" data-nav data-go="practice.html"><span class="ng-menu-card__in"><i><b>T-Spin Practice</b><small>쌓인 판에 T블록을 돌려 넣는 연습. 스테이지 7개.</small><span class="best"><span>HIGH SCORE</span><b id="high-practice">—</b></span></i></span></button>
       </nav>
     </main>
 
@@ -70,13 +64,14 @@
       var menu = document.getElementById('menu'), picking = false;
       function home() { if (!picking) location.href = 'index.html'; }
       document.getElementById('back').addEventListener('click', home);
-      // 모드 선택: 카드가 보라색으로 0.5초간 5번 깜박인 뒤 이동 (깜박이는 동안 다른 입력은 막음)
-      // 이동 대기 시간(500)은 components.css 의 깜박임 100ms × 5번과 같게 유지
+      // 모드 선택: 브래킷이 늘어나 테두리가 완성되고(0.3초) 카드가 눌리며 나머지 카드가 어두워진 뒤 이동 (그동안 다른 입력은 막음)
+      // 이동 대기 시간(500)은 components.css 의 선택 연출(0.3초) + 끝 상태 유지 시간
       menu.addEventListener('click', function (e) {
         var b = e.target.closest('[data-go]');
         if (!b || picking) return;
         picking = true;
         b.classList.add('is-selected');
+        menu.classList.add('has-sel');
         menu.inert = true;
         setTimeout(function () { location.href = b.dataset.go; }, 500);
       });

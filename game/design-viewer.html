@@ -111,6 +111,9 @@
     <div id="space-list"></div>
     <h3>모서리 자르기</h3>
     <div class="row" id="cut-list"></div>
+    <h3>메뉴 카드 값</h3>
+    <p class="tip">홈 메뉴 카드(<code>.ng-menu-card</code>)의 선 두께, 브래킷 길이·두께, 번짐 크기입니다. 호버 값이 평상시의 2배입니다.</p>
+    <div id="card-list"></div>
 
     <!-- ===== 빛번짐 ===== -->
     <h2 id="glow">빛번짐 (글로우)</h2>
@@ -144,7 +147,7 @@
     <figure class="demo" data-src><figcaption>BUTTON · 키 안내 <small>.btn (게임 위쪽 PAUSE)</small></figcaption>
       <div class="stage"><button class="btn">PAUSE<kbd>ESC</kbd></button></div>
     </figure>
-    <figure class="demo" data-src><figcaption>MODE CARD <small>.ng-btn--card · 위부터 기본(시안) / 올림·방향키(핑크, .is-hover) / 기본</small></figcaption>
+    <figure class="demo" data-src><figcaption>MODE CARD <small>.ng-btn--card · 위부터 기본(시안) / 올림·방향키(핑크, .is-hover) / 기본 · ※ 게임에서는 더 이상 쓰지 않음(보관용, 싱글 선택은 아래 큰 카드)</small></figcaption>
       <div class="stage">
         <div class="split single" style="width:340px;grid-template-columns:1fr">
           <nav class="menu">
@@ -164,6 +167,42 @@
           카드를 <b>클릭</b>하면 선택 동작이 재생됩니다: 보라색으로 <b>0.5초간 5번 깜박임</b>.<br>
           마우스를 올리거나 방향키로 이동하면 핑크로 바뀝니다 (실제 화면: single.html).
           <br><br><span style="color:var(--ink-faint)">※ 이 설명 글은 부품이 아니라 뷰어 안내입니다.</span>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="demo" data-src><figcaption>MENU CARD <small>.ng-menu-card · 홈 메뉴용. 왼쪽 평상시 / 오른쪽 올림·방향키(.is-hover) / 맨 아래 비활성</small></figcaption>
+      <div class="stage" style="gap:32px">
+        <nav class="menu" style="width:300px;gap:12px">
+          <button class="ng-menu-card ng-menu-card--pink"><span class="ng-menu-card__in"><i><b>Single</b><small>TETRIS · 60 SEC · T-SPIN</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--cyan"><span class="ng-menu-card__in"><i><b>Multi</b><small>1 VS 1 대전</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--green"><span class="ng-menu-card__in"><i><b>Settings</b><small>키·소리·소닉 드롭</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--cyan" disabled><span class="ng-menu-card__in"><i><b>Multi</b><small>준비 중 · 서버 연결 후</small></i></span></button>
+        </nav>
+        <nav class="menu" style="width:300px;gap:12px">
+          <button class="ng-menu-card ng-menu-card--pink is-hover"><span class="ng-menu-card__in"><i><b>Single</b><small>TETRIS · 60 SEC · T-SPIN</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--cyan is-hover"><span class="ng-menu-card__in"><i><b>Multi</b><small>1 VS 1 대전</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--green is-hover"><span class="ng-menu-card__in"><i><b>Settings</b><small>키·소리·소닉 드롭</small></i></span></button>
+          <button class="ng-menu-card ng-menu-card--cyan" disabled><span class="ng-menu-card__in"><i><b>Multi</b><small>준비 중 · 서버 연결 후</small></i></span></button>
+        </nav>
+      </div>
+    </figure>
+
+    <figure class="demo" data-src><figcaption>MENU CARD · 큰 카드 <small>.ng-menu-card · 싱글 선택용(제목·설명·HIGH SCORE). 왼쪽 평상시 / 올림(.is-hover) / 평상시 · 오른쪽 선택(.is-selected + 부모 .menu.has-sel): 브래킷이 카드 전체 변까지 늘어나고 카드는 눌리며 나머지는 어두워짐</small></figcaption>
+      <div class="stage" style="gap:32px">
+        <div class="split single" style="width:340px;grid-template-columns:1fr">
+          <nav class="menu">
+            <button class="ng-menu-card ng-menu-card--mint"><span class="ng-menu-card__in"><i><b>Tetris</b><small>게임 오버까지 끝없이 쌓기.</small><span class="best"><span>HIGH SCORE</span><b>70,341</b></span></i></span></button>
+            <button class="ng-menu-card ng-menu-card--pink is-hover"><span class="ng-menu-card__in"><i><b>60 Sec</b><small>60초 동안 최대한 높은 점수 도전.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+            <button class="ng-menu-card ng-menu-card--cyan"><span class="ng-menu-card__in"><i><b>T-Spin Practice</b><small>쌓인 판에 T블록을 돌려 넣는 연습.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+          </nav>
+        </div>
+        <div class="split single" style="width:340px;grid-template-columns:1fr">
+          <nav class="menu has-sel">
+            <button class="ng-menu-card ng-menu-card--mint"><span class="ng-menu-card__in"><i><b>Tetris</b><small>게임 오버까지 끝없이 쌓기.</small><span class="best"><span>HIGH SCORE</span><b>70,341</b></span></i></span></button>
+            <button class="ng-menu-card ng-menu-card--pink is-selected"><span class="ng-menu-card__in"><i><b>60 Sec</b><small>60초 동안 최대한 높은 점수 도전.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+            <button class="ng-menu-card ng-menu-card--cyan"><span class="ng-menu-card__in"><i><b>T-Spin Practice</b><small>쌓인 판에 T블록을 돌려 넣는 연습.</small><span class="best"><span>HIGH SCORE</span><b>—</b></span></i></span></button>
+          </nav>
         </div>
       </div>
     </figure>
@@ -306,13 +345,25 @@
       sl.appendChild(p);
     });
     var cl = document.getElementById('cut-list');
-    ['--cut-sm', '--cut-md', '--cut-lg'].forEach(function (n) {
+    ['--cut-sm', '--cut-md', '--cut-lg', '--cut-card'].forEach(function (n) {
       if (!val(n)) missing.push(n);
       var b = document.createElement('div');
       b.className = 'ng-cut';
       b.style.cssText = '--cut:var(' + n + ');width:140px;height:70px;display:grid;place-items:center;font:500 12px var(--font-mono)';
       b.textContent = n + ' ' + val(n);
       cl.appendChild(b);
+    });
+    var CARD = [['--card-line', '선 두께'], ['--card-bracket-len', '브래킷 길이 (평상시)'], ['--card-bracket-len-hover', '브래킷 길이 (호버, 2배)'],
+      ['--card-bracket-w', '브래킷 두께 (평상시)'], ['--card-bracket-w-hover', '브래킷 두께 (호버, 2배)'], ['--card-tint', '카드 바탕에 섞는 색 비율'],
+      ['--card-glow-1', '호버 번짐 반경 (첫째 색)'], ['--card-glow-2', '호버 번짐 반경 (둘째 색)'],
+      ['--card-press', '선택하면 눌려 작아지는 비율'], ['--card-dim', '선택 시 나머지 카드 밝기'],
+      ['--card-glow-sel-1', '선택 번짐 반경 (첫째 색)'], ['--card-glow-sel-2', '선택 번짐 반경 (둘째 색)']];
+    var cdl = document.getElementById('card-list');
+    CARD.forEach(function (c) {
+      if (!val(c[0])) missing.push(c[0]);
+      var p = document.createElement('div');
+      p.innerHTML = '<code>' + c[0] + '</code> ' + (val(c[0]) || '정의 없음') + ' <span style="color:var(--ink-faint)">· ' + c[1] + '</span>';
+      cdl.appendChild(p);
     });
     ['--glow-pink', '--glow-cyan', '--text-glow-pink', '--text-glow-cyan', '--glow-board', '--font-display', '--font-sans', '--font-mono'].forEach(function (n) { if (!val(n)) missing.push(n); });
 
@@ -382,7 +433,7 @@
 
     // 점검 결과
     var ck = document.getElementById('check');
-    var total = COLORS.length + 17 + PIECES.length, lines = [];
+    var total = COLORS.length + 17 + 1 + CARD.length + PIECES.length, lines = [];
     lines.push(missing.length ? '<span class="bad">✗ tokens.css에 없는 항목: ' + missing.join(', ') + '</span>' : '<span class="ok">✓ 토큰 ' + total + '개 모두 정의됨</span>');
     lines.push(!T ? '<span style="color:var(--ink-faint)">· theme.js는 읽지 못함 (미리보기 창에서는 정상. 블록 색은 tokens.css에서 읽어 표시)</span>'
       : diff.length ? '<span class="bad">✗ theme.js와 tokens.css의 블록 색이 다름: ' + diff.join(', ') + '</span>' : '<span class="ok">✓ theme.js의 블록 색이 tokens.css와 같음</span>');
