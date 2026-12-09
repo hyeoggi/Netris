@@ -375,8 +375,8 @@
       ['시안_멀티_2_대기실_8명', '멀티 · 대기실 8명', '시안_멀티'], ['시안_멀티_3_대전', '멀티 · 대전', '시안_멀티'], ['시안_멀티_4_결과', '멀티 · 결과', '시안_멀티']];
     var shots = document.getElementById('shots');
     SHOTS.forEach(function (s) {
-      var a = document.createElement('a'); a.className = 'shot'; a.href = '../' + (s[2] || s[0]) + '.html'; a.target = '_blank';
-      a.innerHTML = '<img loading="lazy" alt="' + s[1] + '" src="../' + s[0] + '.png"><span>' + s[1] + '</span>';
+      var a = document.createElement('a'); a.className = 'shot'; a.href = '../design/확정/' + (s[2] || s[0]) + '.html'; a.target = '_blank';
+      a.innerHTML = '<img loading="lazy" alt="' + s[1] + '" src="../design/확정/' + s[0] + '.png"><span>' + s[1] + '</span>';
       shots.appendChild(a);
     });
 
